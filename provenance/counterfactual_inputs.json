@@ -32,8 +32,8 @@
   "calendar": {
     "england": {
       "control_start": "2020-10-12",
-      "control_end": "2021-01-17",
-      "control_days": 98,
+      "control_end": "2021-01-15",
+      "control_days": 96,
       "decision_lengths": [
         14,
         14,
@@ -41,17 +41,17 @@
         14,
         14,
         14,
-        14
+        12
       ],
-      "tail_start": "2021-01-18",
-      "tail_days": 54,
+      "tail_start": "2021-01-16",
+      "tail_days": 56,
       "study_end": "2021-03-12",
       "study_days": 152
     },
     "belgium": {
       "control_start": "2020-10-12",
-      "control_end": "2021-01-17",
-      "control_days": 98,
+      "control_end": "2021-01-15",
+      "control_days": 96,
       "decision_lengths": [
         14,
         14,
@@ -59,10 +59,10 @@
         14,
         14,
         14,
-        14
+        12
       ],
-      "tail_start": "2021-01-18",
-      "tail_days": 54,
+      "tail_start": "2021-01-16",
+      "tail_days": 56,
       "study_end": "2021-03-12",
       "study_days": 152
     },
@@ -88,7 +88,12 @@
   "fixed_parameter_update_effective_from": "2020-12-07",
   "additional_simulation_support": "Current simulated state may correct the policy point estimate after PF error; particles, weights and SDs retained",
   "rollout_roots": "Always sampled from full weighted joint posterior",
-  "health_accounting": "Deaths and ICU occupancy summed through study_end; social cost during the 98 control days",
+  "health_accounting": "Deaths and ICU occupancy through study_end; social cost during each country control period",
   "independent_evaluation": "Paired initial latent states, common daily random streams, distinct policy-specific observations",
-  "full_research_training_executed": false
+  "full_research_training_executed": false,
+  "reward_scales": {
+    "england": 96.0,
+    "belgium": 96.0,
+    "california": 98.0
+  }
 }

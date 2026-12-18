@@ -31,7 +31,13 @@ PAPER_BUDGETS = {"england": 25.0645, "belgium": 61.713590902679336,
 COMPARTMENTS = ("S", "E1", "E2", "I1", "I2", "H", "U", "R")
 S, E1, E2, I1, I2, H, U, R = range(8)
 START, END = date(2020, 10, 12), date(2021, 3, 12)
-DECISION_LENGTHS = (14,)*7
+DECISION_LENGTHS_BY_COUNTRY = {
+    "england": (14, 14, 14, 14, 14, 14, 12),
+    "belgium": (14, 14, 14, 14, 14, 14, 12),
+    "california": (14, 14, 14, 14, 14, 14, 14),
+}
+REWARD_SCALES = {"england": 96., "belgium": 96., "california": 98.}
+DECISION_LENGTHS = DECISION_LENGTHS_BY_COUNTRY["england"]
 CONTROL_DAYS = sum(DECISION_LENGTHS)
 CONTROL_END = START + timedelta(days=CONTROL_DAYS-1)
 TAIL_START = CONTROL_END + timedelta(days=1)
@@ -41,9 +47,13 @@ STUDY_DAYS = (END-START).days+1
 
 def study_calendar(country="england"):
     end = date(2021, 2, 28) if country == "california" else END
-    return {"control_start": START.isoformat(), "control_end": CONTROL_END.isoformat(),
-            "control_days": CONTROL_DAYS, "decision_lengths": list(DECISION_LENGTHS),
-            "tail_start": TAIL_START.isoformat(), "tail_days": (end-CONTROL_END).days,
+    lengths = DECISION_LENGTHS_BY_COUNTRY[country]
+    control_days = sum(lengths)
+    control_end = START + timedelta(days=control_days-1)
+    tail_start = control_end + timedelta(days=1)
+    return {"control_start": START.isoformat(), "control_end": control_end.isoformat(),
+            "control_days": control_days, "decision_lengths": list(lengths),
+            "tail_start": tail_start.isoformat(), "tail_days": (end-control_end).days,
             "study_end": end.isoformat(), "study_days": (end-START).days+1}
 
 
@@ -157,6 +167,11 @@ class Engine:
             raise ValueError("Choose england, belgium or california")
         self.country = country
         self.ages = COUNTRY_AGES[country]
+        self.decision_lengths = DECISION_LENGTHS_BY_COUNTRY[country]
+        self.control_days = sum(self.decision_lengths)
+        self.control_end = START + timedelta(days=self.control_days-1)
+        self.tail_start = self.control_end + timedelta(days=1)
+        self.reward_scale = REWARD_SCALES[country]
         self.end = date.fromisoformat(study_calendar(country)["study_end"])
         self.params = import_module(f"epidemic_rl.parameters_{country}")
         self.transmission_process = TransmissionProcess(**self.params.TRANSMISSION_PROCESS)
@@ -237,7 +252,7 @@ class Engine:
             row = self.bootstrap_contacts.loc[pd.Timestamp(dt)]
             return row.to_numpy(float).reshape(3, 3)
         a = np.asarray(action, float)
-        if a.shape != (3,) or np.any(a <= 0) or np.any(a > 1):
+        if a.shape != (3,) or not np.isfinite(a).all() or np.any(a <= 0) or np.any(a > 1):
             raise ValueError("Three action multipliers in (0,1] required")
         scale = np.sqrt(a)
         return self.home + scale[:, None] * self.nonhome * scale[None, :]
@@ -537,7 +552,7 @@ class Engine:
         values = np.concatenate([mean/scales, std/scales], axis=1).ravel().tolist()
         history = list(action_history)
         values.extend(history[-1] if history else np.ones(3))
-        values.extend([max(remaining_days, 0)/CONTROL_DAYS, (self.budget-spent)/self.budget])
+        values.extend([max(remaining_days, 0)/self.control_days, (self.budget-spent)/self.budget])
         result = np.asarray(values, np.float32)
         if len(result) != len(self.feature_names()) or not np.isfinite(result).all():
             raise RuntimeError("Invalid posterior mean/SD policy state")

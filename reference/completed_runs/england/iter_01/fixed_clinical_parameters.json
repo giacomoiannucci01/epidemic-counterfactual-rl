@@ -1,0 +1,134 @@
+{
+  "world": 0,
+  "date_switch": "2020-12-15",
+  "through": "2021-01-31",
+  "optimized_params": {
+    "q_weekly_multiplier": [
+      0.9568491632862426,
+      1.7853277432186414,
+      0.9498450731634048,
+      0.869468883413996,
+      0.9326144211244214,
+      0.8756349520422678,
+      0.7743750527456165
+    ],
+    "hospital_weekly_multiplier": [
+      0.8165207684021575,
+      0.7675629377042172,
+      0.7691280361645232,
+      1.1243171718617857,
+      1.618685617084856,
+      2.088018700501387,
+      2.347440161604452
+    ],
+    "hospital_admission_multiplier_by_age": [
+      1.4335303313100387,
+      1.276713704050353,
+      1.0448196123538687
+    ],
+    "icu_branch_multiplier_by_age": [
+      1.5,
+      1.4999999999992424,
+      1.4999999999999998
+    ],
+    "icu_exit_multiplier": 0.9742609907001056,
+    "pi_mv_multiplier": 0.9999999900000001
+  },
+  "baseline_late": {
+    "cases": {
+      "MAE": 11453.145351974657,
+      "MAPE_pct": 29.533828967054234,
+      "RMSLE": 0.3964458104540591,
+      "end_sim": 13838.962349693486,
+      "end_obs": 14127.0
+    },
+    "admissions": {
+      "MAE": 1302.9565970575795,
+      "MAPE_pct": 43.43644900752523,
+      "RMSLE": 0.7627461442328729,
+      "end_sim": 898.901904582319,
+      "end_obs": 2058.0
+    },
+    "mv": {
+      "MAE": 1592.6920959282863,
+      "MAPE_pct": 56.118775373311905,
+      "RMSLE": 1.0118484185878582,
+      "end_sim": 656.1840245190376,
+      "end_obs": 3366.0
+    }
+  },
+  "calibrated_late": {
+    "cases": {
+      "MAE": 5560.05609685107,
+      "MAPE_pct": 16.334968840580057,
+      "RMSLE": 0.22726663299696537,
+      "end_sim": 14862.27914515835,
+      "end_obs": 14127.0
+    },
+    "admissions": {
+      "MAE": 188.19005920695585,
+      "MAPE_pct": 6.740764595607744,
+      "RMSLE": 0.09504432024054402,
+      "end_sim": 2151.6142546447904,
+      "end_obs": 2058.0
+    },
+    "mv": {
+      "MAE": 100.00606983946403,
+      "MAPE_pct": 5.305364413808405,
+      "RMSLE": 0.10875920484769981,
+      "end_sim": 3583.900130520808,
+      "end_obs": 3366.0
+    }
+  },
+  "holdout_jan24_31": {
+    "baseline": {
+      "cases": {
+        "MAE": 3998.593043039885,
+        "MAPE_pct": 17.006683348242607,
+        "RMSLE": 0.23066052011579957,
+        "end_sim": 13838.962349693486,
+        "end_obs": 14127.0
+      },
+      "admissions": {
+        "MAE": 1513.8404185314694,
+        "MAPE_pct": 62.220798905288454,
+        "RMSLE": 0.9795539811250605,
+        "end_sim": 898.901904582319,
+        "end_obs": 2058.0
+      },
+      "mv": {
+        "MAE": 2836.53872619959,
+        "MAPE_pct": 79.34727307032836,
+        "RMSLE": 1.5780328154232668,
+        "end_sim": 656.1840245190376,
+        "end_obs": 3366.0
+      }
+    },
+    "calibrated_prior_to_holdout": {
+      "cases": {
+        "MAE": 2091.5586967990293,
+        "MAPE_pct": 10.91329829813376,
+        "RMSLE": 0.13771179680977938,
+        "end_sim": 14953.275414965336,
+        "end_obs": 14127.0
+      },
+      "admissions": {
+        "MAE": 318.3635489511886,
+        "MAPE_pct": 13.294512135960662,
+        "RMSLE": 0.16161596872092956,
+        "end_sim": 1770.8729857126377,
+        "end_obs": 2058.0
+      },
+      "mv": {
+        "MAE": 183.71406941697006,
+        "MAPE_pct": 5.1292402528184615,
+        "RMSLE": 0.050601519020861296,
+        "end_sim": 3523.6844722596097,
+        "end_obs": 3366.0
+      }
+    }
+  },
+  "model_note": "Deterministic mean-field path, same V17 transitions, obs mean with hospital log-AR model; no daily observation forcing; q from V12 genealogies multiplied only after switch. Independent stochastic replay with original V17 simulate_truth_day supplied separately; posterior not validated.",
+  "source_summary_sha256": "bfd0fdc459266ac3db536ae656d782a8b87e53b755a43075ca7dcde6bcdfb094",
+  "fit_kind": "FULL-WINDOW in-sample calibration; retrospective non-identifiable effective parameters"
+}

@@ -1,4 +1,4 @@
-"""Seven full fortnight decisions followed by a 54-day common health tail."""
+"""Country-specific control periods and common government health tails."""
 from datetime import date, timedelta
 import unittest
 from unittest.mock import patch
@@ -12,35 +12,35 @@ from epidemic_rl.planning import RunConfig, Simulation
 
 
 class ControlCalendar(unittest.TestCase):
-    def test_seven_full_decisions_and_54_tail_days_partition_study(self):
-        self.assertEqual(DECISION_LENGTHS,(14,)*7)
-        self.assertEqual(CONTROL_DAYS,98)
-        self.assertEqual(CONTROL_END,date(2021,1,17))
-        self.assertEqual(TAIL_START,date(2021,1,18))
-        self.assertEqual(TAIL_DAYS,54)
+    def test_96_day_control_and_56_day_tail_partition_study(self):
+        self.assertEqual(DECISION_LENGTHS,(14,)*6+(12,))
+        self.assertEqual(CONTROL_DAYS,96)
+        self.assertEqual(CONTROL_END,date(2021,1,15))
+        self.assertEqual(TAIL_START,date(2021,1,16))
+        self.assertEqual(TAIL_DAYS,56)
         self.assertEqual(STUDY_DAYS,152)
         control=[]
         for decision,duration in enumerate(DECISION_LENGTHS):
             start=START+timedelta(days=sum(DECISION_LENGTHS[:decision]))
             control.extend(start+timedelta(days=j) for j in range(duration))
         tail=[timestamp.date() for timestamp in pd.date_range(TAIL_START,END)]
-        self.assertEqual(control[-14:],[timestamp.date() for timestamp in pd.date_range('2021-01-04','2021-01-17')])
+        self.assertEqual(control[-12:],[timestamp.date() for timestamp in pd.date_range('2021-01-04','2021-01-15')])
         self.assertEqual(control+tail,[timestamp.date() for timestamp in pd.date_range(START,END)])
         self.assertEqual(len(set(control+tail)),152)
-        self.assertEqual(study_calendar()['decision_lengths'],[14]*7)
+        self.assertEqual(study_calendar()['decision_lengths'],[14]*6+[12])
 
-    def test_98_day_time_feature_and_fixed_paper_budget(self):
+    def test_country_time_feature_and_fixed_budget(self):
         for country in ('england','belgium','california'):
             with self.subTest(country=country):
                 engine=Engine(country);belief=engine.initial_belief(8,2026)
                 index=engine.feature_names().index('remaining_control_fraction')
-                self.assertEqual(engine.features(belief,[],98,0)[index],1.)
-                np.testing.assert_allclose(engine.features(belief,[],14,0)[index],14/98,rtol=1e-7)
+                self.assertEqual(engine.features(belief,[],engine.control_days,0)[index],1.)
+                np.testing.assert_allclose(engine.features(belief,[],14,0)[index],14/engine.control_days,rtol=1e-7)
                 self.assertEqual(engine.features(belief,[],0,0)[index],0.)
                 self.assertEqual(engine.budget,PAPER_BUDGETS[country])
                 self.assertEqual(engine.cost_scale,1.)
 
-    def test_last_decision_runs_through_jan17_before_54_government_tail_days(self):
+    def test_last_decision_runs_through_jan15_before_56_government_tail_days(self):
         for country in ('england','belgium'):
             with self.subTest(country=country):
                 engine=Engine(country);config=RunConfig.smoke(country)
@@ -53,18 +53,18 @@ class ControlCalendar(unittest.TestCase):
                     truth,belief,_,_,_,control,_=sim.block(truth,belief,action,date(2021,1,4),
                         DECISION_LENGTHS[-1],rng_t,rng_p,collect=True)
                     _,_,_,_,tail,_=sim.tail(truth,belief,rng_t,rng_p,collect=True)
-                self.assertEqual(len(control),14);self.assertEqual(len(tail),54)
-                self.assertEqual(control[-1]['date'],'2021-01-17')
-                self.assertEqual(tail[0]['date'],'2021-01-18')
+                self.assertEqual(len(control),12);self.assertEqual(len(tail),56)
+                self.assertEqual(control[-1]['date'],'2021-01-15')
+                self.assertEqual(tail[0]['date'],'2021-01-16')
                 self.assertEqual(tail[-1]['date'],'2021-03-12')
                 self.assertTrue(all(row['social_cost']>0 for row in control))
                 self.assertTrue(all(row['social_cost']==0 for row in tail))
                 self.assertEqual(engine.counters['planning']['pf_updates'],68)
                 self.assertEqual([call.args[3] for call in spy.call_args_list],
                                  [t.date() for t in pd.date_range('2021-01-04','2021-03-12')])
-                for call in spy.call_args_list[:14]:
+                for call in spy.call_args_list[:12]:
                     np.testing.assert_array_equal(call.args[2],action)
-                for call in spy.call_args_list[14:]:
+                for call in spy.call_args_list[12:]:
                     np.testing.assert_array_equal(call.args[2],engine.government_action(call.args[3]))
 
 

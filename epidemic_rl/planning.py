@@ -15,15 +15,14 @@ import numpy as np
 import pandas as pd
 import torch
 
-from .engine import (Engine, START, CONTROL_END, CONTROL_DAYS, TAIL_START,
-                     DECISION_LENGTHS, study_calendar)
+from .engine import Engine, START, study_calendar
 from .fitted_q import Dataset, FittedPolicy, QNetwork, fit_ddqn
 from .parallel import (atomic_pickle, digest_arrays, guard_checkpoint, ordered_map,
                        single_thread_worker, start_method, worker_pool)
 
 ACTIONS = np.asarray(list(product((1., .7, .4, .2), repeat=3)))
 ORIGINAL_EPISODES = (50000, 47000, 44000, 41000, 38000, 34000, 30000)
-PROTOCOL = "paper_fqi_pf_mean_sd_41_14day_common_q_v5"
+PROTOCOL = "fqi_pf_mean_sd_41_country_calendars_v6"
 
 
 @dataclass
@@ -57,6 +56,7 @@ class RunConfig:
     planning_trace_limit: int = 3000
     episode_chunk_size: int = 512
     government_replicates: int = 1
+    health_references: tuple | None = None
     start_method: str = "auto"
 
     @classmethod
@@ -107,6 +107,9 @@ class RunConfig:
             raise ValueError("Exactly seven positive per-decision episode counts are required")
         if self.mc_candidates > 64 or not 0 <= self.alpha <= 1:
             raise ValueError("Invalid candidates or alpha")
+        if self.health_references is not None and (len(self.health_references) != 2 or
+                not np.isfinite(self.health_references).all() or min(self.health_references) <= 0):
+            raise ValueError("Health references must contain two finite positive values")
         start_method(self.start_method)
 
 
@@ -117,8 +120,8 @@ def scientific_config(config):
     return values
 
 
-def health_reward(deaths, icu, social, lam, references, budget, alpha):
-    return -CONTROL_DAYS*(alpha*deaths/references[0] + (1-alpha)*icu/references[1] + lam*social/budget)
+def health_reward(deaths, icu, social, lam, references, budget, alpha, reward_scale=96.):
+    return -reward_scale*(alpha*deaths/references[0] + (1-alpha)*icu/references[1] + lam*social/budget)
 
 
 def dual_update(lam, expected_spend, budget, eta0, iteration):
@@ -148,7 +151,7 @@ class Simulation:
                 truth, belief, action, dt, rng_t, rng_p, phase=phase,
                 model_assistance=self.config.model_assistance, scenario=scenario)
             d, u = float(metrics["deaths_total"][0]), float(metrics["icu"][0])
-            cost = self.engine.contact_loss(action)*self.engine.cost_scale if dt <= CONTROL_END else 0.
+            cost = self.engine.contact_loss(action)*self.engine.cost_scale if dt <= self.engine.control_end else 0.
             deaths += d; icu += u; social += cost
             if phase == "planning":
                 self.trace_seen += 1
@@ -169,7 +172,7 @@ class Simulation:
 
     def tail(self, truth, belief, rng_t, rng_p, phase="planning", scenario=False, collect=False):
         d = u = 0.; rows, states = [], []
-        for timestamp in pd.date_range(TAIL_START, self.engine.end):
+        for timestamp in pd.date_range(self.engine.tail_start, self.engine.end):
             dt = timestamp.date()
             truth, belief, dd, uu, _, r, s = self.block(truth, belief,
                 self.engine.government_action(dt), dt, 1, rng_t, rng_p, phase, scenario, collect)
@@ -202,14 +205,14 @@ def _training_episode(task):
                      "origin_decision": c["decision"]+1})
     history, spent, rows = list(c["history"]), c["spent"], []
     for decision in range(c["decision"], 7):
-        elapsed = sum(DECISION_LENGTHS[:decision])
-        state = engine.features(belief, history, CONTROL_DAYS-elapsed, spent)
+        elapsed = sum(engine.decision_lengths[:decision])
+        state = engine.features(belief, history, engine.control_days-elapsed, spent)
         # Original exploration: balanced root actions in England, uniformly
         # random subsequent actions; Belgium samples uniformly at every stage.
         aid = episode % 64 if engine.country == "england" and decision == c["decision"] else int(rng_a.integers(64))
         action = ACTIONS[aid]
         truth, belief, d, u, cost, _, _ = sim.block(truth, belief, action,
-            START+timedelta(days=elapsed), DECISION_LENGTHS[decision], rng_t, rng_p)
+            START+timedelta(days=elapsed), engine.decision_lengths[decision], rng_t, rng_p)
         spent += cost; history.append(action)
         done = decision == 6
         if done:
@@ -217,9 +220,9 @@ def _training_episode(task):
             d += dd; u += uu
             successor, mask = np.zeros(len(state), np.float32), np.zeros(64, bool)
         else:
-            successor = engine.features(belief, history, CONTROL_DAYS-sum(DECISION_LENGTHS[:decision+1]), spent)
+            successor = engine.features(belief, history, engine.control_days-sum(engine.decision_lengths[:decision+1]), spent)
             mask = np.ones(64, bool)
-        reward = health_reward(d, u, cost, c["lam"], c["references"], engine.budget, cfg.alpha)
+        reward = health_reward(d, u, cost, c["lam"], c["references"], engine.budget, cfg.alpha, reward_scale=engine.reward_scale)
         rows.append((state, aid, reward, successor, float(done), mask, episode, decision))
     return {"rows": rows, "counters": engine.counters, "trace": sim.trace,
             "trace_seen": sim.trace_seen, "pid": os.getpid()}
@@ -235,10 +238,10 @@ def _context_digest(context, extra=None):
 
 
 def generate_dataset(context, episodes, workers=1, checkpoint=None, trace_limit=0):
-    cfg = context["config"]; decision = context["decision"]
+    cfg = context["config"]; decision = context["decision"]; engine = context["engine"]
     directory = guard_checkpoint(checkpoint, _context_digest(context, {"episodes": episodes})) if checkpoint is not None else None
     rows, summaries, trace = [], [], []
-    remaining_days = (context["engine"].end-(START+timedelta(days=sum(DECISION_LENGTHS[:decision])))).days+1
+    remaining_days = (context["engine"].end-(START+timedelta(days=sum(engine.decision_lengths[:decision])))).days+1
     # One persistent pool for all checkpoint chunks of this decision.
     with worker_pool(min(workers, episodes), _train_init, context, cfg.start_method) as pool:
         for lo in range(0, episodes, cfg.episode_chunk_size):
@@ -288,16 +291,16 @@ def _mc_action(task):
                                           "origin_decision": c["decision"]+1})
         history, spent, d, u = list(c["history"]), c["spent"], 0., 0.
         for decision in range(c["decision"], 7):
-            elapsed = sum(DECISION_LENGTHS[:decision])
+            elapsed = sum(engine.decision_lengths[:decision])
             choice = aid if decision == c["decision"] else int(np.argmax(c["policy"].values(
-                engine.features(belief, history, CONTROL_DAYS-elapsed, spent))))
+                engine.features(belief, history, engine.control_days-elapsed, spent))))
             action = ACTIONS[choice]
             truth, belief, dd, uu, cost, _, _ = sim.block(truth, belief, action,
-                START+timedelta(days=elapsed), DECISION_LENGTHS[decision], rng_t, rng_p)
+                START+timedelta(days=elapsed), engine.decision_lengths[decision], rng_t, rng_p)
             d += dd; u += uu; spent += cost; history.append(action)
         truth, belief, dd, uu, _, _ = sim.tail(truth, belief, rng_t, rng_p)
         d += dd; u += uu
-        values.append(health_reward(d, u, spent-c["spent"], c["lam"], c["references"], engine.budget, cfg.alpha))
+        values.append(health_reward(d, u, spent-c["spent"], c["lam"], c["references"], engine.budget, cfg.alpha, reward_scale=engine.reward_scale))
         spends.append(spent); trace.extend(sim.trace); seen += sim.trace_seen
     count = c["rollouts"]
     row = {"action_id": aid, "mean_mc_return": float(np.mean(values)),
@@ -309,10 +312,10 @@ def _mc_action(task):
 def select_mc(context, workers, trace_limit=0):
     policy = FittedPolicy.from_payload(context["policy"]); engine = context["engine"]
     state = engine.features(context["belief"], context["history"],
-                            CONTROL_DAYS-sum(DECISION_LENGTHS[:context["decision"]]), context["spent"])
+                            engine.control_days-sum(engine.decision_lengths[:context["decision"]]), context["spent"])
     q, qsd = policy.values(state, return_std=True)
     candidates = np.argsort(-q, kind="stable")[:context["config"].mc_candidates]
-    days = (engine.end-(START+timedelta(days=sum(DECISION_LENGTHS[:context["decision"]])))).days+1
+    days = (engine.end-(START+timedelta(days=sum(engine.decision_lengths[:context["decision"]])))).days+1
     tasks = [(int(aid), -1 if trace_limit < 0 else max(0, min(days*context["rollouts"], trace_limit-i*days*context["rollouts"]))) for i, aid in enumerate(candidates)]
     with worker_pool(min(workers, len(tasks)), _mc_init, context, context["config"].start_method) as pool:
         results = [pickle.loads(pickle.dumps(r)) for r in ordered_map(pool, _mc_action, tasks)]
@@ -351,8 +354,8 @@ def _evaluate_policy(rep):
     paired_rng_t, paired_rng_p = copy.deepcopy(rng_t), copy.deepcopy(rng_p)
     sim = Simulation(engine, cfg, role="independent_evaluation")
     history, spent, d, u, choices, statistics = [], 0., 0., 0., [], []
-    for decision, duration in enumerate(DECISION_LENGTHS):
-        elapsed = sum(DECISION_LENGTHS[:decision])
+    for decision, duration in enumerate(engine.decision_lengths):
+        elapsed = sum(engine.decision_lengths[:decision])
         belief, _ = engine.assist_filter(belief, truth, enabled=cfg.model_assistance, phase="evaluation")
         statistics.append({"counters": pickle.loads(pickle.dumps(engine.counters)), "trace_seen": 0, "pid": os.getpid()})
         context = dict(c, belief=belief, decision=decision, spent=spent, history=history,
@@ -462,10 +465,17 @@ class Experiment:
             if rep == 0:
                 pd.DataFrame(rows).to_csv(self.output/'government_daily.csv', index=False)
                 pd.DataFrame(states).to_csv(self.output/'government_belief_states.csv', index=False)
-        self.references = max(float(np.mean(np.array(deaths)+pending)), 1.), max(float(np.mean(icu)), 1.)
+        simulated_references = (max(float(np.mean(np.array(deaths)+pending)), 1.),
+                                max(float(np.mean(icu)), 1.))
+        self.references = (tuple(self.config.health_references) if self.config.health_references is not None
+                           else simulated_references)
         summary = {"deaths_in_period": float(np.mean(deaths)), "icu_patient_days": float(np.mean(icu)),
                    "pending_expected_deaths_after_period": float(np.mean(pending)),
-                   "replicates": self.config.government_replicates}
+                   "replicates": self.config.government_replicates,
+                   "simulated_health_denominators": simulated_references,
+                   "training_health_denominators": self.references,
+                   "health_denominator_source": ("supplied fixed references" if self.config.health_references is not None
+                                                   else "government-policy simulations")}
         pd.DataFrame(observations).to_csv(self.output/'government_reference_replicates.csv', index=False)
         atomic_pickle(checkpoint, {"summary": summary, "health_denominators": self.references,
                                   "counters": pickle.loads(pickle.dumps(self.counters))})
@@ -485,7 +495,7 @@ class Experiment:
             belief = self.initial.copy(); truth = self.engine.sample_truth(belief, rng_t)
             spent, history, rows, states, decisions, policies, timings = 0., [], [], [], [], [], []
         for decision in range(len(decisions), 7):
-            elapsed = sum(DECISION_LENGTHS[:decision]); duration = DECISION_LENGTHS[decision]
+            elapsed = sum(self.engine.decision_lengths[:decision]); duration = self.engine.decision_lengths[decision]
             reset_counters(self.engine)
             belief, _ = self.engine.assist_filter(belief, truth, enabled=self.config.model_assistance, phase="deployment")
             self.absorb({"counters": self.engine.counters, "pid": os.getpid()})
@@ -520,7 +530,7 @@ class Experiment:
             for result in results:
                 self.absorb(result, "mc")
             pd.DataFrame([result["row"] for result in results]).to_csv(directory/'mc_reranking.csv', index=False)
-            feature = self.engine.features(belief, history, CONTROL_DAYS-elapsed, spent); action = ACTIONS[aid]
+            feature = self.engine.features(belief, history, self.engine.control_days-elapsed, spent); action = ACTIONS[aid]
             decisions.append({"iteration": iteration, "decision": decision+1, "date": str(START+timedelta(days=elapsed)),
                 "end_date": str(START+timedelta(days=elapsed+duration-1)), "duration_days": duration,
                 "lambda": lam, "action_id": aid, "mc_value": results[0]["row"]["mean_mc_return"],
@@ -619,6 +629,7 @@ class Experiment:
             "transmission_process": self.engine.transmission_process.manifest(),
             "social_budget": self.engine.budget, "government_reference": references,
             "health_denominators": self.references, "pf_counters": self.counters,
+            "reward_scale": self.engine.reward_scale,
             "planning_trace_rows_seen": self.stats["planning_trace_seen"], "planning_trace_rows_saved": len(self.planning_trace),
             "network_updates": self.stats["network_updates"], "per_decision_fits": self.stats["fits"],
             "worker_pids": self.stats["worker_pids"], "state_feature_count": len(self.engine.feature_names()),

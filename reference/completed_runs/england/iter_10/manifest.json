@@ -1,0 +1,40 @@
+{
+  "country": "england",
+  "iteration": 10,
+  "source_iteration": 10,
+  "source_archive": "V18_ITER01_TO10_ALL_RESULTS.zip",
+  "source_archive_sha256": "42bf72cea045bd299e42f31bea1f036faa62093b72bdcb0b18489b3b3d9c1a68",
+  "source_directory": "outputs/V18_LATE_CALIBRATED_BUDGET30_LAMBDA05_DUAL20_ETA_ANNEALED/alpha_0.50/iter_10/qworld_00",
+  "control_start": "2020-10-12",
+  "control_end": "2021-01-15",
+  "study_end": "2021-03-12",
+  "lambda": 0.8746780334510519,
+  "simulation_rerun": false,
+  "actions_edited": false,
+  "clinical_trajectories_edited": false,
+  "mortality_values": "Raw source simulation; no post-processing mortality multiplier applied",
+  "configuration": "configuration.json plus run_configuration.json runtime overrides",
+  "seed_source": "configuration.json: seeds; original per-replicate seeds retained in validation_MC_policy.csv",
+  "source_outcomes": {
+    "deaths_in_period": 72161,
+    "icu_patient_days": 324538,
+    "social_cost_original_units": 24.713910799268326,
+    "social_cost_training_units": 31.71067636325944,
+    "post_tail_pending_deaths": 1125.2194349773004
+  },
+  "files_sha256": {
+    "configuration.json": "307909790d6b20d5e312cdbf7d5c7f230b0793b15a7308c30b216c39304d7a99",
+    "dual_trace.csv": "25afcdaab0be55512008344ecea15123bcc99f7a3b4de7b2fdeed1de10c2e8cd",
+    "fixed_clinical_parameters.json": "e2f3c27a41ef78fbf38c5372db70fff69630a9f746b478d9a22921f1a0b87a8a",
+    "government_daily.csv": "7eb5e8adecb47c316003a626e90b289fcd8472df47cb06cbfa283b2ffbf331c4",
+    "government_reference.json": "b0dcc27b0b870b58b6dd151746b3ae538cdb593da3a7c2373348eb22ce4c68f5",
+    "government_summary.json": "b0fd3f83c939eb7fd4bac1f03deb68af0f7d56121669790a9c8d3cae7835af90",
+    "government_tail_daily.csv": "3f69e91348deb4c1ad11eac30ffca6dd9691a02c34ef750ca2cf67c1592de783",
+    "rl_daily.csv": "46f58bb5df3d9c19fbce287560d842e357b3805bfc68750323fad57c548cfb3f",
+    "rl_decisions.csv": "f08827b353ebda9b57a9603d13a4f7f4bf9c16d2ddd6fdca388d279f4c5cbb60",
+    "rl_summary.json": "865709944765c32eff2668ab2b561a6d9e388f798e2e1ab40c76470371314582",
+    "rl_tail_daily.csv": "ac1de47052002a60933886a2660f34d2a8aac9027696473c9aa19da1162dc582",
+    "run_configuration.json": "d7e1be097ab4c35e2ae97f2fa47dd861afb918680119d7ca8996f4d38e20521d",
+    "validation_MC_policy.csv": "391a441366011af7823873c88ff7f8b298f1acdcbd58a3346fdfad8d2d1eef49"
+  }
+}

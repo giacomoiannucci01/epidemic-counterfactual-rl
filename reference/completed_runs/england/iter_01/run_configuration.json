@@ -1,0 +1,57 @@
+{
+  "run_digest": "ade8a963e6716cb1a1da4578e0d36b6d0358323d4eced0d186e025d82fb6feef",
+  "budget": 30.0,
+  "worlds": [
+    0
+  ],
+  "alphas": [
+    0.5
+  ],
+  "lambda0": 0.5,
+  "eta": 0.4,
+  "eta_schedule": "inverse_square_root_k_one_based_v1",
+  "dual_eta_module_hash": "b06101f3fe73c1d01c6999b74ebf1c73aaa692e7adbc7972a6beb6ed63f5cf75",
+  "oracle_fallback_code_hash": "8885bf86d0e5ca0a56629a2ab889a1175222b89198d228af1e6f06007b1e7adf",
+  "oracle_planner_code_hash": "f007d84c79373d9e5323cb67af6214d39533a6f45c3dd827a827dfeeda8876b5",
+  "oracle_mc_code_hash": "a9c1204f7cd3fdda528516d75e58ca38a9382c41f7778ca536a39b67528c6f73",
+  "information_policy": "FULLSTATE_TRAIN_MC_PLUS_CURRENT_ORACLE_PF_DEPLOY_SIMULATION_ONLY",
+  "original_reconstructed_government_cost": 23.380684646545994,
+  "q_path_hash": "648ef31e4919dcaddc9a7b3bf25dab10b520df9fbf0606d52182d1eaf311acc1",
+  "config_hash": "307909790d6b20d5e312cdbf7d5c7f230b0793b15a7308c30b216c39304d7a99",
+  "q_week": 0.2,
+  "episodes": [
+    50000,
+    47000,
+    44000,
+    41000,
+    38000,
+    34000,
+    30000
+  ],
+  "calibration_sha256_by_world": {
+    "0": "e2f3c27a41ef78fbf38c5372db70fff69630a9f746b478d9a22921f1a0b87a8a"
+  },
+  "social_unit_scale": 1.283110415863373,
+  "core_model_code_hash": "99b10f32dc51351ff98b899fc4085bc2ea2fc1d9e75719d65cfdb26a2d5da529",
+  "core_transition_code_hash": "debe4e4328590cb521c3b16dc70c54b5519b9234ae3a7a585f718e9529557a02",
+  "late_regime_code_hash": "2191e80b1b3e3db8d51afe7f12d2dad168ab281229f8d905f8d1990d5822c888",
+  "tail_model_code_hash": "e6a5e027c5133c2fec795b74891e4b0fd338b1a1a69104b8cccef7b3fed14ccd",
+  "tail_q_code_hash": "5ce4fbdbd4fa5407fd3fa42994d829a13280a71426471bb839711b99be4282fa",
+  "planning_particles": 1024,
+  "deployment_particles": 5000,
+  "mc_rollouts": 192,
+  "eval_episodes": 16,
+  "eval_mc_rollouts": 32,
+  "iterations": 20,
+  "smoke": false,
+  "feature_dimension": 23,
+  "fullstate_module_hash": "8a889e8fa4c469eb79caccfad8225a418b632084c5b29ef5cbea124a5b7676ca",
+  "eval_parallel_hash": "7930d9086bed6f746ae03170973dedd447adb41ee7c4ff647828cba5d24d34a9",
+  "validated_comix_md5": "87d51033ef4b9c9bd01e668786ac3607",
+  "lambda_max": 4.0,
+  "max_decision_I_ratio": 3.0,
+  "enforce_root_gate": true,
+  "workers": 8,
+  "mc_workers": 8,
+  "eval_workers": 8
+}

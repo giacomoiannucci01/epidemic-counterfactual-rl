@@ -1,0 +1,153 @@
+{
+  "experiment": {
+    "start_date": "2020-10-12",
+    "end_date": "2021-01-15",
+    "decision_days": [
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      12
+    ],
+    "n_worlds": 5,
+    "alphas": [
+      0.5,
+      0.6,
+      0.7
+    ],
+    "runtime_target": "V16 EXPERIMENTAL: iteratively updated Lagrange price, 5 worlds x 3 alphas. Uncalibrated PF and genealogical q; not validated.",
+    "pilot_worlds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "protocol": "v16_pure_lagrangian_ddqn_real_comix_tail_5world_3alpha",
+    "q_source": "v12_genealogy_exploratory",
+    "reward_control_days": 96,
+    "health_evaluation_days": 152
+  },
+  "action_space": {
+    "levels": [
+      1.0,
+      0.7,
+      0.4,
+      0.2
+    ]
+  },
+  "filter": {
+    "deployment_particles": 5000,
+    "planning_particles": 1024,
+    "ess_target_fraction": 0.35,
+    "planning_particles_rationale": "Full-quality V14 experiment: 1024-planning-particle PF, 5000-deployment; calibrate/ablate separately.",
+    "guided_q_resample_move": true,
+    "rao_blackwell_deaths": true
+  },
+  "mortality": {
+    "parameter_source": "belief_rl_v13/derived_v13_parameters_and_budget.json",
+    "observation_deaths_in_likelihood": false,
+    "post_icu_stepdown_modelled": false,
+    "death_timing": "tag current V12 exclusive exits, no change to clinical sojourn durations"
+  },
+  "reward": {
+    "gamma": 1.0,
+    "terminal_pending_expected_deaths": true,
+    "budget_mode": "strict_upper_bound_only",
+    "social_cost_in_reward": true,
+    "overflow_penalty": 0
+  },
+  "planning": {
+    "episodes_by_decision": [
+      50000,
+      25000,
+      15000,
+      9000,
+      5000,
+      3000,
+      2000
+    ],
+    "workers": 8,
+    "ensemble_size": 3,
+    "fqi_iterations": 24,
+    "epochs_per_iteration": 2,
+    "target_sync_every": 2,
+    "batch_size": 512,
+    "learning_rate": 0.0003,
+    "weight_decay": 1e-05,
+    "grad_clip_norm": 10.0,
+    "mc_top_k": 8,
+    "mc_rollouts_per_action": 96,
+    "include_uniform_anchors": false,
+    "torch_threads": 2
+  },
+  "smoothing": {
+    "method": "blocked conditional SMC clinical path and conditional PGAS q",
+    "end_date": "2021-01-31",
+    "particles": 5000,
+    "chains": 5,
+    "sweeps": 80,
+    "burnin": 40,
+    "thin": 2,
+    "rhat_threshold": 1.1,
+    "strict_convergence": true,
+    "chain_workers": 2,
+    "mcmc_mixing_caveat": "Reduce CPF particles only for runtime; must satisfy strict Rhat/ESS and examine traces. No automatic genealogy fallback."
+  },
+  "v5": {
+    "vaccine_ve_hospital_given_case": 0.0,
+    "vaccine_protection_lag_days": 14
+  },
+  "contact_control": {
+    "mode": "anchored_household_share",
+    "template_file": "sources/uk_contact_setting_template.json"
+  },
+  "seeds": {
+    "initial_belief": 1101,
+    "counterfactual_world": 20261012,
+    "deployment_filter": 20261112,
+    "planner": 20261212,
+    "torch": 20261312,
+    "validation": 20261412,
+    "death": 20261512
+  },
+  "v14_tail": {
+    "days": 56,
+    "tail_policy": "historical_comix_8_9",
+    "tail_q_mode": "future_stochastic_common_world_trajectory",
+    "tail_start": "2021-01-16",
+    "tail_end": "2021-03-12",
+    "seed": 8242026,
+    "terminal_pending_after_tail": true,
+    "health_weight_window_days": 96,
+    "tail_source": "Munday et al. 2021 Zenodo 4677018 CoMix P8 Jan16-Mar7, P9 Mar8-Mar12; exact P9 CSV hash required"
+  },
+  "research_validation_required": true,
+  "budget_schedule": {
+    "enabled": false,
+    "kind": "no_quotas",
+    "stage_max_costs": null,
+    "interpretation": "No artificial weekly spending quotas; social cost priced through lambda only."
+  },
+  "budget_guard": {
+    "mode": "pure_lagrangian",
+    "total_budget_upper_bound": false,
+    "min_available_for_last_two_blocks": 0.0,
+    "comment": "No action masking, no total cap, no reserve. Government B is an expected-cost target only."
+  },
+  "dual": {
+    "enabled": true,
+    "lambda_initial": 0.8,
+    "lambda_min": 0.0,
+    "lambda_max": 4.0,
+    "step_size": 0.4,
+    "target_budget_fraction": 1.0,
+    "inner_iterations_first_decision": 2,
+    "inner_iterations_other_decisions": 1,
+    "normalization": "social cost each control block is weighted as -lambda * 96 * block_cost / B_Gov, on same scale as existing daily health rewards",
+    "update_source": "MC projected final spend of the chosen DDQN+MC policy WITHOUT any budget shield",
+    "methodology_caveat": "Approximate online primal-dual heuristic; realized spending may exceed Government budget. No convergence guarantee."
+  }
+}

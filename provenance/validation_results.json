@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-18",
+  "date": "2026-12-18",
   "python": "3.12.5",
   "dependencies": {
     "numpy": "2.5.3",
@@ -9,192 +9,181 @@
     "torch": "2.14.0",
     "Pillow": "12.3.0"
   },
-  "full_research_training_executed": false,
-  "historical": {
-    "england": {
-      "country": "england",
-      "parameters_fitted_during_run": false,
-      "particles": 5000,
-      "predictive_draws": 20000,
-      "seed": 20261114,
-      "forecast_before_current_observation_assimilation": true,
-      "initial_fit_dates": [
-        "2020-10-12",
-        "2020-11-01"
-      ],
-      "updated_fit_dates": [
-        "2020-12-01",
-        "2021-01-31"
-      ],
-      "updated_parameters_apply_from": "2020-12-06",
-      "historical_fit_profile": "Exact previously requested fixed England historical-fit model, distinct from V18 RL late-regime profile",
-      "oracle_available": false,
-      "checks": [
-        {
-          "target_date": "2020-11-02",
-          "forecast_observation_argument": false,
-          "identical_pre_observation_inputs_produce_identical_predictions": true
-        },
-        {
-          "target_date": "2020-12-06",
-          "forecast_observation_argument": false,
-          "identical_pre_observation_inputs_produce_identical_predictions": true
-        }
-      ],
-      "png_matches_previous_figure_byte_for_byte": true
-    },
-    "belgium": {
-      "country": "belgium",
-      "parameters_fitted_during_run": false,
-      "particles": 5000,
-      "predictive_draws": 20000,
-      "seed": 2026,
-      "forecast_before_current_observation_assimilation": true,
-      "initial_fit_dates": [
-        "2020-09-01",
-        "2020-09-21"
-      ],
-      "updated_fit_dates": [
-        "2020-11-03",
-        "2020-11-30"
-      ],
-      "updated_parameters_apply_from": "2020-12-01",
-      "oracle_available": false,
-      "historical_q_not_forced_from_future_fit": true
-    }
+  "unit_tests": {
+    "passed": 42,
+    "failed": 0
   },
-  "end_to_end_smoke": {
+  "completed_smoke_runs": {
     "england": {
-      "config": {
-        "profile": "smoke",
-        "seed": 20261118,
-        "deployment_particles": 32,
-        "planning_particles": 16,
-        "train_episodes": 2,
-        "outer_iterations": 1,
-        "ensemble_size": 1,
-        "hidden_units": 48,
-        "mc_candidates": 2,
-        "mc_rollouts": 1,
-        "batch_size": 8,
-        "learning_rate": 0.0003,
-        "target_sync_updates": 8,
-        "alpha": 0.5,
-        "lambda0": null,
-        "eta0": 0.4,
-        "oracle": true,
-        "planning_trace_limit": 3000
+      "protocol": "fqi_pf_mean_sd_41_country_calendars_v6",
+      "calendar": {
+        "control_start": "2020-10-12",
+        "control_end": "2021-01-15",
+        "control_days": 96,
+        "decision_lengths": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          12
+        ],
+        "tail_start": "2021-01-16",
+        "tail_days": 56,
+        "study_end": "2021-03-12",
+        "study_days": 152
       },
+      "social_budget": 25.0645,
+      "state_feature_count": 41,
+      "reward_scale": 96.0,
       "pf_counters": {
         "planning": {
-          "pf_updates": 1844,
-          "oracle_resets": 323
+          "pf_updates": 6160,
+          "model_assistance_events": 6121
         },
         "deployment": {
           "pf_updates": 304,
-          "oracle_resets": 71
+          "model_assistance_events": 307
+        },
+        "evaluation": {
+          "pf_updates": 304,
+          "model_assistance_events": 318
         },
         "historical": {
           "pf_updates": 0,
-          "oracle_resets": 0
+          "model_assistance_events": 0
         },
         "bootstrap": {
           "pf_updates": 0,
-          "oracle_resets": 0
+          "model_assistance_events": 0
         }
       },
-      "network_updates": 7,
-      "state_feature_count": 83,
-      "uses_current_simulated_truth_fallback": true,
-      "uses_future_deployment_truth_in_planning": false,
-      "uses_real_future_observations_in_counterfactual_filters": false,
+      "network_updates": 42,
+      "per_decision_fits": 7,
       "new_model_parameter_fit": false,
-      "status": "smoke validation, not a scientific production result",
-      "same_seed_matches_previous_run": {
-        "government_daily.csv": true,
-        "iter_01/rl_daily.csv": true,
-        "iter_01/belief_states.csv": true,
-        "iter_01/decisions_and_policy_state.csv": true
-      }
+      "profile": "parallel-smoke"
     },
     "belgium": {
-      "config": {
-        "profile": "smoke",
-        "seed": 20261118,
-        "deployment_particles": 32,
-        "planning_particles": 16,
-        "train_episodes": 2,
-        "outer_iterations": 1,
-        "ensemble_size": 1,
-        "hidden_units": 48,
-        "mc_candidates": 2,
-        "mc_rollouts": 1,
-        "batch_size": 8,
-        "learning_rate": 0.0003,
-        "target_sync_updates": 8,
-        "alpha": 0.5,
-        "lambda0": null,
-        "eta0": 0.4,
-        "oracle": true,
-        "planning_trace_limit": 3000
+      "protocol": "fqi_pf_mean_sd_41_country_calendars_v6",
+      "calendar": {
+        "control_start": "2020-10-12",
+        "control_end": "2021-01-15",
+        "control_days": 96,
+        "decision_lengths": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          12
+        ],
+        "tail_start": "2021-01-16",
+        "tail_days": 56,
+        "study_end": "2021-03-12",
+        "study_days": 152
       },
+      "social_budget": 61.713590902679336,
+      "state_feature_count": 41,
+      "reward_scale": 96.0,
       "pf_counters": {
         "planning": {
-          "pf_updates": 1844,
-          "oracle_resets": 959
+          "pf_updates": 10780,
+          "model_assistance_events": 10757
         },
         "deployment": {
+          "pf_updates": 456,
+          "model_assistance_events": 460
+        },
+        "evaluation": {
           "pf_updates": 304,
-          "oracle_resets": 148
+          "model_assistance_events": 315
         },
         "historical": {
           "pf_updates": 0,
-          "oracle_resets": 0
+          "model_assistance_events": 0
         },
         "bootstrap": {
           "pf_updates": 20,
-          "oracle_resets": 0
+          "model_assistance_events": 0
         }
       },
-      "network_updates": 7,
-      "state_feature_count": 83,
-      "uses_current_simulated_truth_fallback": true,
-      "uses_future_deployment_truth_in_planning": false,
-      "uses_real_future_observations_in_counterfactual_filters": false,
+      "network_updates": 14,
+      "per_decision_fits": 7,
       "new_model_parameter_fit": false,
-      "status": "smoke validation, not a scientific production result",
-      "same_seed_matches_previous_run": {
-        "government_daily.csv": true,
-        "iter_01/rl_daily.csv": true,
-        "iter_01/belief_states.csv": true,
-        "iter_01/decisions_and_policy_state.csv": true
-      }
+      "profile": "smoke"
+    },
+    "california": {
+      "protocol": "fqi_pf_mean_sd_41_country_calendars_v6",
+      "calendar": {
+        "control_start": "2020-10-12",
+        "control_end": "2021-01-17",
+        "control_days": 98,
+        "decision_lengths": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "tail_start": "2021-01-18",
+        "tail_days": 42,
+        "study_end": "2021-02-28",
+        "study_days": 140
+      },
+      "social_budget": 44.34727716242544,
+      "state_feature_count": 41,
+      "reward_scale": 98.0,
+      "pf_counters": {
+        "planning": {
+          "pf_updates": 5488,
+          "model_assistance_events": 5431
+        },
+        "deployment": {
+          "pf_updates": 280,
+          "model_assistance_events": 281
+        },
+        "evaluation": {
+          "pf_updates": 280,
+          "model_assistance_events": 294
+        },
+        "historical": {
+          "pf_updates": 0,
+          "model_assistance_events": 0
+        },
+        "bootstrap": {
+          "pf_updates": 0,
+          "model_assistance_events": 0
+        }
+      },
+      "network_updates": 14,
+      "per_decision_fits": 7,
+      "new_model_parameter_fit": false,
+      "profile": "smoke"
     }
   },
-  "unit_tests": {
-    "command": "python -m unittest discover -s tests -v",
-    "passed": 11,
-    "failed": 0
-  },
-  "wheel_installation": {
-    "build_succeeded": true,
-    "installed_in_separate_environment": true,
-    "tested_outside_source_checkout": true,
-    "country_checks": [
-      "england",
-      "belgium"
+  "completed_protocol_checks_passed": true,
+  "saved_reproductions_checked": {
+    "england": [
+      1,
+      10
     ],
-    "all_packaged_hashes_match": true,
-    "small_belgium_historical_run_passed": true
+    "belgium": [
+      10
+    ],
+    "california": [
+      25
+    ]
   },
-  "git_transport": {
-    "all_24_archived_input_hashes_verified_in_staged_git_blobs": true,
-    "archived_input_line_endings_preserved": true
+  "belgium_policy_evaluation": {
+    "senior_action_at_decision_6": 0.7,
+    "control_cost": 61.520763228745956,
+    "execution_checked": true
   },
-  "iteration_figures": {
-    "both_countries_regenerated_from_completed_runs": true,
-    "actions_and_budget_end_date": "2021-01-15",
-    "cases_and_daily_deaths_end_date": "2021-01-31",
-    "period_totals_end_date": "2021-03-12"
-  }
+  "full_research_training_executed": false,
+  "epidemic_parameters_reestimated": false,
+  "budgets_recalculated": false
 }

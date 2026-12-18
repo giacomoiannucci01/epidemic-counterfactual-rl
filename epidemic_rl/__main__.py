@@ -11,7 +11,7 @@ def country_name(value):
 
 def parser():
     p=argparse.ArgumentParser(description="Particle-filtered epidemic counterfactuals: England, Belgium or California")
-    p.add_argument('command',choices=['check','run','plot-run'])
+    p.add_argument('command',choices=['check','run','plot-run','reproduce-saved','evaluate-policy'])
     p.add_argument('--country',choices=['england','uk','belgium','be','california','ca'],required=True,
                    help='uk is an alias for England data; this is not a UK-wide dataset')
     p.add_argument('--output',type=Path)
@@ -32,6 +32,9 @@ def parser():
     p.add_argument('--eval-mc-rollouts',type=int)
     p.add_argument('--start-method',choices=['auto','fork','spawn','forkserver'],default='auto')
     p.add_argument('--seed',type=int)
+    p.add_argument('--iteration',type=int,help='Saved iteration to reproduce')
+    p.add_argument('--health-references',type=float,nargs=2,metavar=('DEATHS','ICU_DAYS'),
+                   help='Fixed training denominators; defaults to government-policy simulations')
     p.add_argument('--no-model-assistance',action='store_true',help='Disable simulator-truth recovery (ablation)')
     p.add_argument('--planning-trace-limit',type=int)
     return p
@@ -43,6 +46,9 @@ def main():
     if args.command=='plot-run':
         from .plotting import run_figures
         print(json.dumps(run_figures(country,output),indent=2));return
+    if args.command=='reproduce-saved':
+        from .saved import reproduce
+        print(json.dumps(reproduce(country,output,args.iteration),indent=2));return
     if args.command=='check':
         from .engine import Engine, study_calendar
         e=Engine(country)
@@ -52,6 +58,7 @@ def main():
                   'actions_calendar_rows':len(e.gov),'policy_state_features':len(e.feature_names()),
                   'statistics_in_policy_state':['mean','standard deviation'],
                   'action_history_lags':1,'social_budget':e.budget,
+                  'reward_scale':e.reward_scale,
                   'model_parameter_estimation_at_runtime':False}
         print(json.dumps(manifest,indent=2));return
     from .planning import RunConfig,Experiment
@@ -70,7 +77,11 @@ def main():
         raise ValueError('Choose --episodes or --episodes-by-decision')
     if args.episodes is not None:config.episodes_by_decision=(args.episodes,)*7
     if args.episodes_by_decision is not None:config.episodes_by_decision=tuple(args.episodes_by_decision)
+    if args.health_references is not None:config.health_references=tuple(args.health_references)
     config.model_assistance=not args.no_model_assistance
+    if args.command=='evaluate-policy':
+        from .saved import evaluate_policy
+        print(json.dumps(evaluate_policy(country,output,config,args.iteration),indent=2));return
     Experiment(country,config,output).run()
     totals=run_figures(country,output)
     print(json.dumps(totals,indent=2));print('Run outputs:',output)

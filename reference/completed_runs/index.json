@@ -1,0 +1,23 @@
+{
+  "england": {
+    "available_iterations": [
+      1,
+      10
+    ],
+    "default_iteration": 10
+  },
+  "california": {
+    "available_iterations": [
+      25
+    ],
+    "default_iteration": 25
+  },
+  "belgium": {
+    "available_iterations": [
+      10
+    ],
+    "default_iteration": 10,
+    "source_iteration": 6,
+    "prior_iterations": 4
+  }
+}

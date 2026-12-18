@@ -18,7 +18,7 @@ class PaperProtocol(unittest.TestCase):
                 b.logw[:] = np.log([.75, .25])
                 b.logq[:] = np.log([[.02]*3, [.08]*3])
                 history = [np.array([.2, .4, .7]), np.array([.7, 1., .4])]
-                features = e.features(b, history, 49, e.budget/4)
+                features = e.features(b, history, e.control_days/2, e.budget/4)
                 names = e.feature_names()
                 self.assertEqual(len(features), 41)
                 for g, age in enumerate(e.ages):

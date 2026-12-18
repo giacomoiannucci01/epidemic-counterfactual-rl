@@ -10,17 +10,16 @@
     "Pillow": "12.3.0"
   },
   "unit_tests": {
-    "passed": 36,
-    "failed": 0,
-    "command": "python -m unittest discover -s tests -v"
+    "passed": 42,
+    "failed": 0
   },
   "completed_smoke_runs": {
     "england": {
-      "protocol": "paper_fqi_pf_mean_sd_41_14day_common_q_v5",
+      "protocol": "fqi_pf_mean_sd_41_country_calendars_v6",
       "calendar": {
         "control_start": "2020-10-12",
-        "control_end": "2021-01-17",
-        "control_days": 98,
+        "control_end": "2021-01-15",
+        "control_days": 96,
         "decision_lengths": [
           14,
           14,
@@ -28,20 +27,16 @@
           14,
           14,
           14,
-          14
+          12
         ],
-        "tail_start": "2021-01-18",
-        "tail_days": 54,
+        "tail_start": "2021-01-16",
+        "tail_days": 56,
         "study_end": "2021-03-12",
         "study_days": 152
       },
       "social_budget": 25.0645,
       "state_feature_count": 41,
-      "feature_statistics": [
-        "posterior_mean",
-        "posterior_standard_deviation"
-      ],
-      "action_history_lags": 1,
+      "reward_scale": 96.0,
       "pf_counters": {
         "planning": {
           "pf_updates": 6160,
@@ -67,21 +62,14 @@
       "network_updates": 42,
       "per_decision_fits": 7,
       "new_model_parameter_fit": false,
-      "profile": "parallel-smoke",
-      "evaluation_episodes": 2,
-      "worker_process_counts": {
-        "training": 14,
-        "fit": 14,
-        "mc": 14,
-        "evaluation": 2
-      }
+      "profile": "parallel-smoke"
     },
     "belgium": {
-      "protocol": "paper_fqi_pf_mean_sd_41_14day_common_q_v5",
+      "protocol": "fqi_pf_mean_sd_41_country_calendars_v6",
       "calendar": {
         "control_start": "2020-10-12",
-        "control_end": "2021-01-17",
-        "control_days": 98,
+        "control_end": "2021-01-15",
+        "control_days": 96,
         "decision_lengths": [
           14,
           14,
@@ -89,20 +77,16 @@
           14,
           14,
           14,
-          14
+          12
         ],
-        "tail_start": "2021-01-18",
-        "tail_days": 54,
+        "tail_start": "2021-01-16",
+        "tail_days": 56,
         "study_end": "2021-03-12",
         "study_days": 152
       },
       "social_budget": 61.713590902679336,
       "state_feature_count": 41,
-      "feature_statistics": [
-        "posterior_mean",
-        "posterior_standard_deviation"
-      ],
-      "action_history_lags": 1,
+      "reward_scale": 96.0,
       "pf_counters": {
         "planning": {
           "pf_updates": 10780,
@@ -128,17 +112,10 @@
       "network_updates": 14,
       "per_decision_fits": 7,
       "new_model_parameter_fit": false,
-      "profile": "smoke",
-      "evaluation_episodes": 2,
-      "worker_process_counts": {
-        "training": 1,
-        "fit": 1,
-        "mc": 1,
-        "evaluation": 1
-      }
+      "profile": "smoke"
     },
     "california": {
-      "protocol": "paper_fqi_pf_mean_sd_41_14day_common_q_v5",
+      "protocol": "fqi_pf_mean_sd_41_country_calendars_v6",
       "calendar": {
         "control_start": "2020-10-12",
         "control_end": "2021-01-17",
@@ -159,15 +136,11 @@
       },
       "social_budget": 44.34727716242544,
       "state_feature_count": 41,
-      "feature_statistics": [
-        "posterior_mean",
-        "posterior_standard_deviation"
-      ],
-      "action_history_lags": 1,
+      "reward_scale": 98.0,
       "pf_counters": {
         "planning": {
           "pf_updates": 5488,
-          "model_assistance_events": 5444
+          "model_assistance_events": 5431
         },
         "deployment": {
           "pf_updates": 280,
@@ -186,21 +159,30 @@
           "model_assistance_events": 0
         }
       },
-      "network_updates": 42,
+      "network_updates": 14,
       "per_decision_fits": 7,
       "new_model_parameter_fit": false,
-      "profile": "parallel-smoke",
-      "evaluation_episodes": 2,
-      "worker_process_counts": {
-        "training": 14,
-        "fit": 14,
-        "mc": 14,
-        "evaluation": 2
-      }
+      "profile": "smoke"
     }
   },
   "completed_protocol_checks_passed": true,
-  "package_wheel_build_and_isolated_installation_checked": true,
+  "saved_reproductions_checked": {
+    "england": [
+      1,
+      10
+    ],
+    "belgium": [
+      10
+    ],
+    "california": [
+      25
+    ]
+  },
+  "belgium_policy_evaluation": {
+    "senior_action_at_decision_6": 0.7,
+    "control_cost": 61.520763228745956,
+    "execution_checked": true
+  },
   "full_research_training_executed": false,
   "epidemic_parameters_reestimated": false,
   "budgets_recalculated": false

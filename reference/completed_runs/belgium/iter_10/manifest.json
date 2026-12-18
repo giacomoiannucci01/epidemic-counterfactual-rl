@@ -1,0 +1,41 @@
+{
+  "country": "belgium",
+  "iteration": 10,
+  "source_iteration": 6,
+  "prior_iterations": 4,
+  "iteration_mapping_source": "Author confirmation: four iterations preceded this six-iteration block",
+  "source_archive": "BE_V13_REAL_PLOT_DATA_20261113_104302.zip",
+  "source_directory": "raw/iteration_06",
+  "control_start": "2020-10-12",
+  "control_end": "2021-01-15",
+  "study_end": "2021-03-12",
+  "lambda": 1.701171352026298,
+  "clinical_trajectories_edited": false,
+  "simulation_rerun": false,
+  "seed_source": "First saved evaluation seed minus 90001, the offset in the archived runner",
+  "source_outcomes": {
+    "deaths_in_period": 10204.0,
+    "icu_patient_days": 58791.0,
+    "social_cost_original_units": 62.05449320037864
+  },
+  "files_sha256": {
+    "dual_trace.csv": "6b740e9cee5cc151fce2d0eb069c255dd9c5bb153df413104ac43d3237e9117e",
+    "government_actions.csv": "d4acbe9bef6f22aff81f0cd315d8bacb7755d42b62a84375c5f4fc7d8a4c98da",
+    "independent_evaluations.json": "7ea9aa3bd671f4893498cfa6f3eb366d053e38188db5ca25b031664dc04e4136",
+    "rl_daily.csv": "29ff344ad721e9037d572b6f1ce47b78ac29412d10924ad3ea90e5f50576563b",
+    "rl_decisions.csv": "5702e6d3c81cccd694cf987e6664d0228522629686027c65e61778ecc9f996f5",
+    "dual_trace_global.csv": "d5de35fc645ec934aeafed846870305bf95c90df7671c2e4637dad7d58f7f60b",
+    "configuration.json": "deaaf5478a30f4813f9c574397f933968ec2d0e876e19b3ab8405ca5afa45236",
+    "training.log": "d0c4dab4eb7e212a0e5cd25464fb06cf879ab1ee1712bcbf6423154e8cbeb77e",
+    "policy_actions.csv": "86f3ba81700636c60470911884ef3533e30ffe151d93959fed54c49612f7fb5a"
+  },
+  "prior_four_iteration_trace_available": false,
+  "configuration": "configuration.json",
+  "main_seed": 2026,
+  "health_denominators": [
+    19067.41707002706,
+    95036.83333333333
+  ],
+  "policy_actions_source": "Supplied action sequence",
+  "policy_social_cost": 61.520763228745956
+}

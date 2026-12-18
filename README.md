@@ -47,7 +47,7 @@ python -m epidemic_rl plot-run --country california --output outputs/california/
 
 ## Model and RL
 
-- Seven 14-day decisions run from 12 October 2020 through 17 January 2021. Health outcomes include the subsequent government-action tail through 12 March 2021 for England and Belgium, and 28 February for California.
+- Seven decisions run from 12 October 2020 through 15 January 2021 in England and Belgium (six 14-day blocks and one 12-day block), followed by 56 government-action health-tail days. California uses seven 14-day blocks through 17 January, followed by 42 tail days through 28 February.
 - All countries use the **same 41-dimensional input**: for each age group, six posterior means followed by six posterior standard deviations for `S`, `E1 + E2`, `I1 + I2`, `H`, `U` and `q`; then the previous three-component action, remaining control time and remaining budget. Compartments are divided by age-group population and transmission by the fixed reference `q0`.
 - Model ages are 0–44, 45–64 and 65+ in England/Belgium; 0–49, 50–64 and 65+ in California. Belgian observations keep their original reporting ages.
 - Log transmission follows the same zero-drift common/centered-age random walk in all three applications, with daily SDs 0.10 and 0.08. Synthetic surveillance is assimilated daily within training, action-selection and evaluation rollouts. Initial rollout states are sampled from the full weighted joint posterior.
@@ -55,6 +55,11 @@ python -m epidemic_rl plot-run --country california --output outputs/california/
 - Fixed social budgets are **25.0645**, **61.713590902679336** and **44.34727716242544** contact-loss days, respectively. Daily cost is the fraction of population-weighted contacts removed. Independent evaluations drive the Lagrangian multiplier updates.
 - Fixed parameters are loaded from `epidemic_rl/parameters_*.py` and `data/california/model_parameters.json`. The clinical update applies from 7 December.
 - Independent RL/government evaluation uses paired initial latent states and common daily random streams. Each arm generates its own epidemic and observations. Reported outcomes are deaths through the study end, ICU patient-days and intervention-period social cost.
+- Reward rescaling is fixed separately at 96 for England/Belgium and 98 for California. Health normalisers come from government simulations; `--health-references DEATHS ICU_DAYS` supplies a fixed pair while retaining simulated baseline results separately.
+
+## Saved results
+
+Original exports are available for England iterations 1/10, Belgium iteration 10 (local iteration 6 after four preceding iterations), and California iteration 25. [RECOVERED_RESULTS.md](RECOVERED_RESULTS.md) documents source totals, metadata and reproduction commands. Development exports and obsolete figures are archived under `reference/development/` and are excluded from official reproduction.
 
 ## Model assistance
 

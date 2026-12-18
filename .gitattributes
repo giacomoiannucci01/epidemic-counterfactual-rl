@@ -1,4 +1,6 @@
 * text=auto eol=lf
+reference/completed_runs/** -text
+reference/development/** -text
 * whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 # Preserve the archived input/reference bytes used by the SHA-256 manifest.
 /data/** -text

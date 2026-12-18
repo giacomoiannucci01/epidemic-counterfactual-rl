@@ -1,0 +1,22 @@
+{
+  "country": "belgium",
+  "source_iteration": 6,
+  "official_iteration": 10,
+  "source_archive": "BE_V13_REAL_PLOT_DATA_20261113_104302.zip",
+  "source_archive_sha256": "0517212c8ce36cbc89d4f1f1d904b2359ed4666ac19eee495dd8891a5a4be88b",
+  "status": "Local iteration 6 corresponds to global iteration 10; original unedited data",
+  "source_outcomes": {
+    "deaths_in_period": 10204.0,
+    "icu_patient_days": 58791.0,
+    "social_cost": 62.05449320037864,
+    "lambda": 1.701171352026298
+  },
+  "files_sha256": {
+    "dual_trace.csv": "6b740e9cee5cc151fce2d0eb069c255dd9c5bb153df413104ac43d3237e9117e",
+    "manifest.json": "328d71869d847d51e8ac8c5bd6bdce75605a4e1f821e8c2799269892525cae88",
+    "REPLANNING_EVAL.json": "7ea9aa3bd671f4893498cfa6f3eb366d053e38188db5ca25b031664dc04e4136",
+    "RL_ACTIONS_7_DECISIONS.csv": "5702e6d3c81cccd694cf987e6664d0228522629686027c65e61778ecc9f996f5",
+    "RL_DAILY_CONTROL_AND_TAIL.csv": "29ff344ad721e9037d572b6f1ce47b78ac29412d10924ad3ea90e5f50576563b"
+  },
+  "prior_iterations": 4
+}

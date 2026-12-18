@@ -1,0 +1,12 @@
+{
+  "iteration": 25,
+  "lambda": 0.6217762648017099,
+  "rl_cost_from_plotted_actions": 44.28459219086122,
+  "government_budget": 44.34727716242544,
+  "within_budget": true,
+  "government_tail_actions_verified": true,
+  "deaths_in_period_rl": 37862.0,
+  "deaths_in_period_government": 41713.0,
+  "icu_patient_days_rl": 344275.0,
+  "icu_patient_days_government": 377985.0
+}

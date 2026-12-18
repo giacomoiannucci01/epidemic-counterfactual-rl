@@ -14,10 +14,14 @@ def verify(folder):
     calendar=summary['calendar']
     california=summary['country']=='california'
     end='2021-02-28' if california else '2021-03-12'
-    tail_days=42 if california else 54
+    tail_days=42 if california else 56
     study_days=140 if california else 152
-    assert calendar=={'control_start':'2020-10-12','control_end':'2021-01-17',
-                      'control_days':98,'decision_lengths':[14]*7,'tail_start':'2021-01-18',
+    control_days=98 if california else 96
+    last_duration=14 if california else 12
+    control_end='2021-01-17' if california else '2021-01-15'
+    tail_start='2021-01-18' if california else '2021-01-16'
+    assert calendar=={'control_start':'2020-10-12','control_end':control_end,
+                      'control_days':control_days,'decision_lengths':[14]*6+[last_duration],'tail_start':tail_start,
                       'tail_days':tail_days,'study_end':end,'study_days':study_days}
     assert summary['per_decision_fits']==7*config['outer_iterations']
     assert summary['state_feature_count']==41
@@ -47,18 +51,18 @@ def verify(folder):
         assert daily.date.tolist()==pd.date_range('2020-10-12',end).strftime('%Y-%m-%d').tolist()
         decisions=pd.read_csv(iteration/'decisions_and_policy_state.csv')
         assert len(decisions)==7
-        assert decisions.duration_days.tolist()==[14]*7
+        assert decisions.duration_days.tolist()==[14]*6+[last_duration]
         assert decisions.date.tolist()==pd.date_range('2020-10-12',periods=7,freq='14D').strftime('%Y-%m-%d').tolist()
-        assert decisions.end_date.iloc[-1]=='2021-01-17'
-        assert len(daily.loc[daily.date.le('2021-01-17')])==98
-        tail=daily.loc[daily.date.ge('2021-01-18')]
+        assert decisions.end_date.iloc[-1]==control_end
+        assert len(daily.loc[daily.date.le(control_end)])==control_days
+        tail=daily.loc[daily.date.ge(tail_start)]
         assert len(tail)==tail_days and (tail.social_cost==0).all()
         for age in (('0_49','50_64','65_plus') if california else ('0_44','45_64','65_plus')):
-            final=daily.loc[daily.date.between('2021-01-04','2021-01-17'),'a_'+age]
-            np.testing.assert_array_equal(final.to_numpy(),np.repeat(decisions['a_'+age].iloc[-1],14))
+            final=daily.loc[daily.date.between('2021-01-04',control_end),'a_'+age]
+            np.testing.assert_array_equal(final.to_numpy(),np.repeat(decisions['a_'+age].iloc[-1],last_duration))
         budget=pd.read_csv(iteration/'budget_and_health_loss.csv')
-        assert budget.date.max()=='2021-01-17'
-        assert len(budget.loc[budget.arm.eq('RL')])==98
+        assert budget.date.max()==control_end
+        assert len(budget.loc[budget.arm.eq('RL')])==control_days
         assert 'model_point_corrected' in decisions
         states=pd.read_csv(iteration/'belief_states.csv')
         assert '65_plus_U_policy_estimate' in states

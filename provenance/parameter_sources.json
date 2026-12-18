@@ -16,5 +16,8 @@
   "BE_V11_CODE_AND_DATA.zip:EXTERNAL_PF_PROJECT/country_pf/observations.py": "7e984e17e2063c5d806e6996f4362bd892f14df9fbb40b76c5ef42e443e885f2",
   "BE_V11_CODE_AND_DATA.zip:EXTERNAL_PF_PROJECT/inputs/prepared/BE_historical_daily_contacts_v18.csv": "547e3f46628f4c00c1a1120987236fc79f99ffaae8fcf52568ec1fcce4914bdb",
   "BE_V11_CODE_AND_DATA.zip:EXTERNAL_PF_PROJECT/gov_replay_outputs/checkpoint/BE_filtered_2020-10-11_N5000_seed2026.npz": "cd843b5a249e6e61cb24a2a218bec0e8a91aa4df6daf7a77f419356ae13b2f27",
-  "V18_ETA_ANNEALED.zip:belief_rl_v13/derived_v13_parameters_and_budget.json": "ed691012c80503164fa417b9462c6b7bafa03cb0fdbc6fe8f59aea9f34d863c9"
+  "V18_ETA_ANNEALED.zip:belief_rl_v13/derived_v13_parameters_and_budget.json": "ed691012c80503164fa417b9462c6b7bafa03cb0fdbc6fe8f59aea9f34d863c9",
+  "recovered:v18_regime/calibrations/world_00.json": "e2f3c27a41ef78fbf38c5372db70fff69630a9f746b478d9a22921f1a0b87a8a",
+  "recovered:BE_V13_REAL_PLOT_DATA_20261113_104302.zip": "0517212c8ce36cbc89d4f1f1d904b2359ed4666ac19eee495dd8891a5a4be88b",
+  "recovered:V18_ITER01_TO10_ALL_RESULTS.zip": "42bf72cea045bd299e42f31bea1f036faa62093b72bdcb0b18489b3b3d9c1a68"
 }

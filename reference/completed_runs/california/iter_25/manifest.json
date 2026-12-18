@@ -1,0 +1,32 @@
+{
+  "country": "california",
+  "iteration": 25,
+  "source_iteration": 25,
+  "source_archive": "california_v4_iter25_summary.zip",
+  "source_archive_sha256": "628de5a1a895fd6cf25c302ef8eddaed879eb343e92aac12d21677526457bc3a",
+  "control_start": "2020-10-12",
+  "control_end": "2021-01-17",
+  "study_end": "2021-02-28",
+  "lambda": 0.6217762648017099,
+  "simulation_rerun": false,
+  "actions_edited": false,
+  "clinical_trajectories_edited": false,
+  "configuration": null,
+  "seed": null,
+  "missing_metadata": [
+    "Effective training configuration and main seed were not included in the supplied export"
+  ],
+  "source_outcomes": {
+    "deaths_in_period": 37862.0,
+    "icu_patient_days": 344275.0,
+    "social_cost_original_units": 44.28459219086122
+  },
+  "files_sha256": {
+    "comparison_summary.json": "cac5a231756f133d49cab15031dd63c1dc2923df02a9ec865b67fadc06b217ec",
+    "decisions_and_policy_state.csv": "b207410a6d9fced0308388f92d75c548d429debce406dc0c8ca82328ae94c1fa",
+    "dual_trace.csv": "5a15672b2b3480b62d2cbb780f118899e8a90510cd2e144b8c597a3fdf9a1fed",
+    "government_actions.csv": "b5f4637ad4679f823c8f6bd9e294c191f9a925c97e8d419a267f22364c2586bb",
+    "independent_evaluations.json": "6b47bd1ac9fd0b7901e06f6a808edc799a0024a3d01eded507c9c17e98f4a24d",
+    "rl_daily.csv": "2af7ee6530b81df065457cf295443d0f8f0d4f48ddf73e4a43f641263ab53fbd"
+  }
+}

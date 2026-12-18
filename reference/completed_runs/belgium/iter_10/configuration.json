@@ -1,0 +1,36 @@
+{
+  "training": {
+    "episodes": [
+      50000,
+      47000,
+      44000,
+      41000,
+      38000,
+      34000,
+      30000
+    ],
+    "ensembles": 3,
+    "fqi": 36,
+    "epochs": 3,
+    "mc_reps": 192,
+    "topk": 64,
+    "eval_reps": 16,
+    "eval_mc": 32,
+    "particles": 5000,
+    "iterations": 20,
+    "workers": 8,
+    "fit_workers": 3,
+    "mc_workers": 8,
+    "eval_workers": 8
+  },
+  "main_seed": 2026,
+  "seed_provenance": "First saved evaluation seed minus 90001, the offset in the archived runner",
+  "source_log": "training.log",
+  "health_denominators": [
+    19067.41707002706,
+    95036.83333333333
+  ],
+  "global_iteration": 10,
+  "local_iteration": 6,
+  "prior_iterations": 4
+}

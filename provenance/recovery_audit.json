@@ -1,0 +1,118 @@
+{
+  "calendar": {
+    "england": {
+      "control_start": "2020-10-12",
+      "control_end": "2021-01-15",
+      "control_days": 96,
+      "decision_lengths": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        12
+      ],
+      "tail_start": "2021-01-16",
+      "tail_days": 56,
+      "study_end": "2021-03-12",
+      "study_days": 152
+    },
+    "belgium": {
+      "control_start": "2020-10-12",
+      "control_end": "2021-01-15",
+      "control_days": 96,
+      "decision_lengths": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        12
+      ],
+      "tail_start": "2021-01-16",
+      "tail_days": 56,
+      "study_end": "2021-03-12",
+      "study_days": 152
+    },
+    "california": {
+      "control_start": "2020-10-12",
+      "control_end": "2021-01-17",
+      "control_days": 98,
+      "decision_lengths": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+      ],
+      "tail_start": "2021-01-18",
+      "tail_days": 42,
+      "study_end": "2021-02-28",
+      "study_days": 140
+    }
+  },
+  "reward_scales": {
+    "england": 96.0,
+    "belgium": 96.0,
+    "california": 98.0
+  },
+  "england_clinical_parameters": {
+    "source": "v18_regime/calibrations/world_00.json",
+    "sha256": "e2f3c27a41ef78fbf38c5372db70fff69630a9f746b478d9a22921f1a0b87a8a",
+    "numerical_values_match": true,
+    "source_effective_from": "2020-12-15",
+    "source_fit_through": "2021-01-31",
+    "replacement_for_new_calibration_windows_available": false,
+    "runtime_fixed_profile_effective_from": "2020-12-07",
+    "source_and_runtime_application_dates_match": false
+  },
+  "mortality": {
+    "england_multiplier": 0.7494361261548264,
+    "existing_probabilities_preserved": true,
+    "england_equals_belgium_times_multiplier": true,
+    "saved_raw_trajectories_rescaled": false
+  },
+  "health_normalisation": {
+    "england_archived_training_denominators": [
+      93682.26105787406,
+      469387.0
+    ],
+    "england_proposed_table_values": [
+      72856,
+      468700
+    ],
+    "table_values_are_original_training_denominators": false,
+    "source": "reference/completed_runs/england/iter_10/government_reference.json",
+    "default_runtime": "Government-policy simulation denominators; table outcomes are not silently substituted",
+    "fixed_override": "--health-references DEATHS ICU_DAYS",
+    "belgium_archived_training_denominators": [
+      19067.41707002706,
+      95036.83333333333
+    ],
+    "belgium_proposed_table_values": [
+      12324,
+      95037
+    ],
+    "belgium_table_values_are_original_training_denominators": false
+  },
+  "belgium": {
+    "global_iteration": 10,
+    "local_iteration": 6,
+    "prior_iterations": 4,
+    "main_seed": 2026,
+    "policy_source": "reference/completed_runs/belgium/iter_10/policy_actions.csv"
+  },
+  "missing_sources": [
+    "Calibrations independently documenting the newly requested fitting windows",
+    "First four Belgium dual iterations before the recovered block",
+    "California iteration 25 effective training configuration and main seed"
+  ],
+  "parameter_estimation_performed": false,
+  "budgets_recalculated": false,
+  "calibration_files_checked": 158,
+  "requested_window_records_recovered": 0
+}

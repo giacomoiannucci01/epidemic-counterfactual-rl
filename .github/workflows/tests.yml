@@ -17,3 +17,4 @@ jobs:
       - run: python -m epidemic_rl run --country belgium --profile smoke --output validation/belgium
       - run: python -m epidemic_rl run --country california --profile smoke --output validation/california
       - run: python tests/verify_completed_protocol.py validation/england validation/belgium validation/california
+      - run: python -m epidemic_rl evaluate-policy --country belgium --iteration 10 --particles 16 --eval-episodes 2 --seed 2026 --output validation/belgium-policy
