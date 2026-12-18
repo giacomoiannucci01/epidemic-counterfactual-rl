@@ -1,0 +1,8 @@
+start_date,end_date,restrictions,severity,a_0_49,a_50_64,a_65_plus
+2020-09-01,2020-10-11,County tiers; partial school closures,Moderate-high,0.539,0.425,0.371
+2020-10-12,2020-11-16,Local restrictions; partial reopening,Moderate-high,0.54,0.42,0.378
+2020-11-17,2020-11-20,Emergency brake; restrictions tightened,High,0.43,0.345,0.294
+2020-11-21,2020-12-06,Curfew; restrictions on gatherings,Very high,0.348,0.263,0.244
+2020-12-07,2021-01-15,Regional stay-at-home order; business closures,Lockdown,0.238,0.182,0.17
+2021-01-16,2021-01-24,Regional lockdown continued,Lockdown,0.24,0.172,0.184
+2021-01-25,2021-02-28,Lockdown lifted; gradual reopening,High,0.43,0.324,0.358

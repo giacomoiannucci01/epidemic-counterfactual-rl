@@ -1,4 +1,4 @@
-"""Zero-drift daily log-transmission innovations shared by both countries."""
+"""Zero-drift daily log-transmission innovations shared by all three settings."""
 from dataclasses import dataclass
 
 import numpy as np
@@ -42,4 +42,4 @@ class TransmissionProcess:
                 "age_innovations_sum_to_zero": True,
                 "daily_log_innovation_covariance": self.covariance.tolist(),
                 "parameters_estimated_during_run": False,
-                "innovation_parameter_source": "Original Belgium simulator; same fixed specification adopted for England"}
+                "innovation_parameter_source": "Fixed common SD 0.10 and centered age SD 0.08 in all three settings"}

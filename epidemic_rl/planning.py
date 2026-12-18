@@ -1,13 +1,9 @@
-"""Original per-decision fitted-Q protocol, with PF median/SD rollout states.
-
-Sources: supplied England V18 and Belgium V11/V12. Preserve episode counts,
-per-decision retraining, fitted-Q, paired MC, independent evaluation and dual
-updates. Replace full-state future features with particle-filter beliefs.
-"""
+"""Particle-filtered counterfactual fitted-Q learning."""
 from __future__ import annotations
 from dataclasses import dataclass, asdict
 from datetime import timedelta
 from itertools import product
+import copy
 import hashlib
 import json
 import os
@@ -19,15 +15,15 @@ import numpy as np
 import pandas as pd
 import torch
 
-from .engine import (Engine, START, CONTROL_END, CONTROL_DAYS, END, TAIL_START,
-                     AGES, DECISION_LENGTHS, study_calendar)
+from .engine import (Engine, START, CONTROL_END, CONTROL_DAYS, TAIL_START,
+                     DECISION_LENGTHS, study_calendar)
 from .fitted_q import Dataset, FittedPolicy, QNetwork, fit_ddqn
 from .parallel import (atomic_pickle, digest_arrays, guard_checkpoint, ordered_map,
                        single_thread_worker, start_method, worker_pool)
 
 ACTIONS = np.asarray(list(product((1., .7, .4, .2), repeat=3)))
 ORIGINAL_EPISODES = (50000, 47000, 44000, 41000, 38000, 34000, 30000)
-PROTOCOL = "original_per_decision_fqi_pf_median_sd_14day_common_q_v4"
+PROTOCOL = "paper_fqi_pf_mean_sd_41_14day_common_q_v5"
 
 
 @dataclass
@@ -57,7 +53,7 @@ class RunConfig:
     alpha: float = .5
     lambda0: float | None = None
     eta0: float = .4
-    oracle: bool = True
+    model_assistance: bool = True
     planning_trace_limit: int = 3000
     episode_chunk_size: int = 512
     government_replicates: int = 1
@@ -70,6 +66,8 @@ class RunConfig:
             config.episodes_by_decision = (8,)*7
             config.batch_size, config.weight_decay, config.target_sync_every = 2048, 1e-4, 4
             config.episode_chunk_size, config.government_replicates = 100, 2
+        if country == "california":
+            config.lambda0 = 1.4
         if parallel:
             config.profile = "parallel-smoke"
             config.episodes_by_decision = (2,)*7
@@ -83,7 +81,7 @@ class RunConfig:
         config.profile = "research"
         config.deployment_particles, config.planning_particles = 5000, 1024
         config.episodes_by_decision = ORIGINAL_EPISODES
-        config.outer_iterations, config.ensemble_size = 20, 3
+        config.outer_iterations, config.ensemble_size = (25 if country == "california" else 10), 3
         config.fqi_iterations, config.epochs_per_iteration = 36, 3
         config.mc_candidates, config.mc_rollouts = 64, 192
         config.eval_episodes, config.eval_mc_rollouts = 16, 32
@@ -119,22 +117,13 @@ def scientific_config(config):
     return values
 
 
-def pending_deaths(engine, truth):
-    model = engine.model(END)
-    community, ward, icu = engine.mortality
-    hd = (1-model.p_icu)*ward + model.p_icu*icu
-    ifr = (1-model.p_hospital)*community + model.p_hospital*hd
-    x = truth.x[0]
-    return float((x[:, 1:5].sum(1)*ifr + x[:, 5]*hd + x[:, 6]*icu).sum())
-
-
 def health_reward(deaths, icu, social, lam, references, budget, alpha):
     return -CONTROL_DAYS*(alpha*deaths/references[0] + (1-alpha)*icu/references[1] + lam*social/budget)
 
 
 def dual_update(lam, expected_spend, budget, eta0, iteration):
     eta = eta0/np.sqrt(iteration)
-    return float(np.clip(lam + eta*(expected_spend/budget-1), 0., 4.)), float(eta)
+    return float(max(lam + eta*(expected_spend/budget-1), 0.)), float(eta)
 
 
 def reset_counters(engine):
@@ -157,7 +146,7 @@ class Simulation:
             dt = start+timedelta(days=day)
             truth, belief, y, metrics, diagnostic, triggers = self.engine.step_with_filter(
                 truth, belief, action, dt, rng_t, rng_p, phase=phase,
-                oracle=self.config.oracle, scenario=scenario)
+                model_assistance=self.config.model_assistance, scenario=scenario)
             d, u = float(metrics["deaths_total"][0]), float(metrics["icu"][0])
             cost = self.engine.contact_loss(action)*self.engine.cost_scale if dt <= CONTROL_END else 0.
             deaths += d; icu += u; social += cost
@@ -166,7 +155,7 @@ class Simulation:
             keep = phase == "planning" and (self.trace_limit < 0 or len(self.trace) < self.trace_limit)
             if collect or keep:
                 state = {"date": str(dt), "phase": phase, "role": self.role,
-                         "oracle_reset": bool(triggers), "oracle_triggers": ";".join(triggers),
+                         "model_assistance": bool(triggers), "model_assistance_triggers": ";".join(triggers),
                          **diagnostic, **self.metadata, **self.engine.state_row(belief)}
                 if keep:
                     self.trace.append(state)
@@ -174,13 +163,13 @@ class Simulation:
                     states.append(state)
             if collect:
                 rows.append({"date": str(dt), "deaths": d, "icu_occupancy": u, "social_cost": cost,
-                             **{f"a_{a}": float(v) for a, v in zip(AGES, action)},
+                             **{f"a_{a}": float(v) for a, v in zip(self.engine.ages, action)},
                              **{name: float(value) for name, value in zip(self.engine.obs_columns, y)}})
         return truth, belief, deaths, icu, social, rows, states
 
     def tail(self, truth, belief, rng_t, rng_p, phase="planning", scenario=False, collect=False):
         d = u = 0.; rows, states = [], []
-        for timestamp in pd.date_range(TAIL_START, END):
+        for timestamp in pd.date_range(TAIL_START, self.engine.end):
             dt = timestamp.date()
             truth, belief, dd, uu, _, r, s = self.block(truth, belief,
                 self.engine.government_action(dt), dt, 1, rng_t, rng_p, phase, scenario, collect)
@@ -225,7 +214,7 @@ def _training_episode(task):
         done = decision == 6
         if done:
             truth, belief, dd, uu, _, _ = sim.tail(truth, belief, rng_t, rng_p)
-            d += dd+pending_deaths(engine, truth); u += uu
+            d += dd; u += uu
             successor, mask = np.zeros(len(state), np.float32), np.zeros(64, bool)
         else:
             successor = engine.features(belief, history, CONTROL_DAYS-sum(DECISION_LENGTHS[:decision+1]), spent)
@@ -240,7 +229,8 @@ def _context_digest(context, extra=None):
     belief = context["belief"]
     metadata = {key: context[key] for key in ("decision", "spent", "history", "lam", "references", "seed") if key in context}
     metadata.update(config=scientific_config(context["config"]), protocol=PROTOCOL,
-                    country=context["engine"].country, extra=extra, code=context["code_digest"])
+                    country=context["engine"].country, extra=extra, code=context["code_digest"],
+                    inputs=context.get("input_digest"))
     return digest_arrays(belief.fingerprint_arrays(), metadata)
 
 
@@ -248,7 +238,7 @@ def generate_dataset(context, episodes, workers=1, checkpoint=None, trace_limit=
     cfg = context["config"]; decision = context["decision"]
     directory = guard_checkpoint(checkpoint, _context_digest(context, {"episodes": episodes})) if checkpoint is not None else None
     rows, summaries, trace = [], [], []
-    remaining_days = (END-(START+timedelta(days=sum(DECISION_LENGTHS[:decision])))).days+1
+    remaining_days = (context["engine"].end-(START+timedelta(days=sum(DECISION_LENGTHS[:decision])))).days+1
     # One persistent pool for all checkpoint chunks of this decision.
     with worker_pool(min(workers, episodes), _train_init, context, cfg.start_method) as pool:
         for lo in range(0, episodes, cfg.episode_chunk_size):
@@ -306,7 +296,7 @@ def _mc_action(task):
                 START+timedelta(days=elapsed), DECISION_LENGTHS[decision], rng_t, rng_p)
             d += dd; u += uu; spent += cost; history.append(action)
         truth, belief, dd, uu, _, _ = sim.tail(truth, belief, rng_t, rng_p)
-        d += dd+pending_deaths(engine, truth); u += uu
+        d += dd; u += uu
         values.append(health_reward(d, u, spent-c["spent"], c["lam"], c["references"], engine.budget, cfg.alpha))
         spends.append(spent); trace.extend(sim.trace); seen += sim.trace_seen
     count = c["rollouts"]
@@ -322,7 +312,7 @@ def select_mc(context, workers, trace_limit=0):
                             CONTROL_DAYS-sum(DECISION_LENGTHS[:context["decision"]]), context["spent"])
     q, qsd = policy.values(state, return_std=True)
     candidates = np.argsort(-q, kind="stable")[:context["config"].mc_candidates]
-    days = (END-(START+timedelta(days=sum(DECISION_LENGTHS[:context["decision"]])))).days+1
+    days = (engine.end-(START+timedelta(days=sum(DECISION_LENGTHS[:context["decision"]])))).days+1
     tasks = [(int(aid), -1 if trace_limit < 0 else max(0, min(days*context["rollouts"], trace_limit-i*days*context["rollouts"]))) for i, aid in enumerate(candidates)]
     with worker_pool(min(workers, len(tasks)), _mc_init, context, context["config"].start_method) as pool:
         results = [pickle.loads(pickle.dumps(r)) for r in ordered_map(pool, _mc_action, tasks)]
@@ -356,11 +346,14 @@ def _evaluate_policy(rep):
     belief = c["belief"].subset(rng_b.choice(c["belief"].n, size=cfg.deployment_particles,
                                             replace=True, p=c["belief"].weights))
     truth = engine.sample_truth(c["belief"], rng_t)
+    paired_engine = copy.deepcopy(engine)
+    paired_truth, paired_belief = truth.copy(), belief.copy()
+    paired_rng_t, paired_rng_p = copy.deepcopy(rng_t), copy.deepcopy(rng_p)
     sim = Simulation(engine, cfg, role="independent_evaluation")
     history, spent, d, u, choices, statistics = [], 0., 0., 0., [], []
     for decision, duration in enumerate(DECISION_LENGTHS):
         elapsed = sum(DECISION_LENGTHS[:decision])
-        belief, _ = engine.oracle_gate(belief, truth, enabled=cfg.oracle, phase="evaluation")
+        belief, _ = engine.assist_filter(belief, truth, enabled=cfg.model_assistance, phase="evaluation")
         statistics.append({"counters": pickle.loads(pickle.dumps(engine.counters)), "trace_seen": 0, "pid": os.getpid()})
         context = dict(c, belief=belief, decision=decision, spent=spent, history=history,
                        policy=c["policies"][decision], rollouts=cfg.eval_mc_rollouts,
@@ -371,16 +364,32 @@ def _evaluate_policy(rep):
         reset_counters(engine)
         action = ACTIONS[aid]
         truth, belief, dd, uu, cost, _, _ = sim.block(truth, belief, action,
-            START+timedelta(days=elapsed), duration, rng_t, rng_p, phase="evaluation", scenario=True)
+            START+timedelta(days=elapsed), duration, rng_t, rng_p, phase="evaluation")
         d += dd; u += uu; spent += cost; history.append(action)
         choices.append({"decision": decision+1, "action_id": aid, "spent": spent})
         statistics.append({"counters": pickle.loads(pickle.dumps(engine.counters)), "trace_seen": 0, "pid": os.getpid()})
         reset_counters(engine)
-    truth, belief, dd, uu, _, _ = sim.tail(truth, belief, rng_t, rng_p, phase="evaluation", scenario=True)
-    d += dd+pending_deaths(engine, truth); u += uu
+    truth, belief, dd, uu, _, _ = sim.tail(truth, belief, rng_t, rng_p, phase="evaluation")
+    d += dd; u += uu
     statistics.append({"counters": engine.counters, "trace_seen": 0, "pid": os.getpid()})
+    # Each arm receives the same initial latent draw and daily random streams.
+    # Government observations are generated on the government's own trajectory.
+    government_sim = Simulation(paired_engine, cfg, role="paired_government_evaluation")
+    government_deaths = government_icu = government_spend = 0.
+    for timestamp in pd.date_range(START, engine.end):
+        dt = timestamp.date()
+        paired_truth, paired_belief, dd, uu, cost, _, _ = government_sim.block(
+            paired_truth, paired_belief, paired_engine.government_action(dt), dt, 1,
+            paired_rng_t, paired_rng_p, phase="evaluation")
+        government_deaths += dd; government_icu += uu; government_spend += cost
     result = {"evaluation_episode": rep, "social_cost": spent, "deaths_plus_pending": d,
+              "deaths_in_period": d,
               "icu_patient_days": u, "actions": choices, "mc_workers_inside_evaluation": 1,
+              "paired_government": {"deaths_in_period": government_deaths,
+                  "icu_patient_days": government_icu, "social_cost": government_spend},
+              "paired_difference_rl_minus_government": {
+                  "deaths_in_period": d-government_deaths,
+                  "icu_patient_days": u-government_icu, "social_cost": spent-government_spend},
               "pid": os.getpid(), "statistics": statistics}
     atomic_pickle(c["checkpoint"]/f"rep_{rep:04d}.pkl", result)
     return result
@@ -398,9 +407,14 @@ class Experiment:
         self.counters = pickle.loads(pickle.dumps(self.engine.counters)); self.planning_trace = []
         self.code_digest = hashlib.sha256(b"".join((Path(__file__).parent/name).read_bytes() for name in
             ("planning.py", "parallel.py", "fitted_q.py", "engine.py", "transmission.py", f"parameters_{country}.py"))).hexdigest()
+        input_digest = hashlib.sha256()
+        for path in sorted(self.engine.data_dir.glob('*')):
+            if path.is_file():
+                input_digest.update(path.name.encode()); input_digest.update(path.read_bytes())
+        self.input_digest = input_digest.hexdigest()
         arrays = self.initial.fingerprint_arrays()
         self.digest = digest_arrays(arrays, {"config": scientific_config(config), "country": country,
-            "code": self.code_digest, "inputs": hashlib.sha256((self.engine.data_dir/'pf_observations.csv').read_bytes()).hexdigest()})
+            "code": self.code_digest, "inputs": self.input_digest})
         guard_checkpoint(self.output, self.digest)
 
     def remaining_trace(self):
@@ -420,7 +434,7 @@ class Experiment:
     def context(self, belief, decision, history, spent, lam, seed):
         return dict(engine=self.engine, config=self.config, belief=belief, decision=decision,
                     history=history, spent=spent, lam=lam, references=self.references,
-                    seed=int(seed), code_digest=self.code_digest)
+                    seed=int(seed), code_digest=self.code_digest, input_digest=self.input_digest)
 
     def government_reference(self):
         checkpoint = self.output/'government_reference.pkl'
@@ -435,13 +449,13 @@ class Experiment:
             belief = self.initial.copy(); truth = self.engine.sample_truth(belief, rng_t)
             sim = Simulation(self.engine, self.config, role="government")
             rows, states, d, u = [], [], 0., 0.
-            for timestamp in pd.date_range(START, END):
+            for timestamp in pd.date_range(START, self.engine.end):
                 dt = timestamp.date()
                 truth, belief, dd, uu, _, rr, ss = sim.block(truth, belief,
                     self.engine.government_action(dt), dt, 1, rng_t, rng_p,
-                    phase="deployment", scenario=True, collect=(rep == 0))
+                    phase="deployment", collect=(rep == 0))
                 rows.extend(rr); states.extend(ss); d += dd; u += uu
-            deaths.append(d); icu.append(u); pending.append(pending_deaths(self.engine, truth))
+            deaths.append(d); icu.append(u); pending.append(0.)
             self.absorb({"counters": self.engine.counters, "pid": os.getpid()})
             observations.append({"replicate": rep, "deaths_in_period": d,
                                   "icu_patient_days": u, "pending_expected_deaths_after_period": pending[-1]})
@@ -473,7 +487,7 @@ class Experiment:
         for decision in range(len(decisions), 7):
             elapsed = sum(DECISION_LENGTHS[:decision]); duration = DECISION_LENGTHS[decision]
             reset_counters(self.engine)
-            belief, _ = self.engine.oracle_gate(belief, truth, enabled=self.config.oracle, phase="deployment")
+            belief, _ = self.engine.assist_filter(belief, truth, enabled=self.config.model_assistance, phase="deployment")
             self.absorb({"counters": self.engine.counters, "pid": os.getpid()})
             context = self.context(belief, decision, history, spent, lam,
                                    self.config.seed+iteration*70000003+decision*8009)
@@ -510,13 +524,13 @@ class Experiment:
             decisions.append({"iteration": iteration, "decision": decision+1, "date": str(START+timedelta(days=elapsed)),
                 "end_date": str(START+timedelta(days=elapsed+duration-1)), "duration_days": duration,
                 "lambda": lam, "action_id": aid, "mc_value": results[0]["row"]["mean_mc_return"],
-                "oracle_point_corrected": belief.oracle_state is not None,
+                "model_point_corrected": belief.assisted_state is not None,
                 **{name: float(value) for name, value in zip(self.engine.feature_names(), feature)},
-                **{f"a_{age}": float(value) for age, value in zip(AGES, action)}})
+                **{f"a_{age}": float(value) for age, value in zip(self.engine.ages, action)}})
             reset_counters(self.engine); sim = Simulation(self.engine, self.config, role="main_deployment")
             truth, belief, _, _, cost, rr, ss = sim.block(truth, belief, action,
                 START+timedelta(days=elapsed), duration, rng_t, rng_p,
-                phase="deployment", scenario=True, collect=True)
+                phase="deployment", collect=True)
             self.absorb({"counters": self.engine.counters, "pid": os.getpid()})
             spent += cost; history.append(action); rows.extend(rr); states.extend(ss)
             timing = {"decision": decision+1, "training_episodes": episodes,
@@ -536,7 +550,7 @@ class Experiment:
         if not complete.exists():
             reset_counters(self.engine); sim = Simulation(self.engine, self.config, role="main_deployment")
             truth, belief, _, _, rr, ss = sim.tail(truth, belief, rng_t, rng_p,
-                phase="deployment", scenario=True, collect=True)
+                phase="deployment", collect=True)
             rows.extend(rr); states.extend(ss)
             self.absorb({"counters": self.engine.counters, "pid": os.getpid()})
             pd.DataFrame(rows).to_csv(folder/'rl_daily.csv', index=False)
@@ -569,6 +583,17 @@ class Experiment:
             for statistics in result["statistics"]:
                 self.absorb(statistics, "evaluation")
         (self.output/f"iter_{iteration:02d}"/'independent_evaluations.json').write_text(json.dumps(rows, indent=2))
+        comparisons = {}
+        for metric in ("deaths_in_period", "icu_patient_days", "social_cost"):
+            values = np.asarray([row["paired_difference_rl_minus_government"][metric] for row in rows])
+            se = float(values.std(ddof=1)/np.sqrt(len(values))) if len(values) > 1 else None
+            comparisons[metric] = {"mean_rl": float(np.mean([row[metric] for row in rows])),
+                "mean_government": float(np.mean([row["paired_government"][metric] for row in rows])),
+                "mean_paired_difference": float(values.mean()), "paired_standard_error": se,
+                "approximate_95_percent_interval": None if se is None else [
+                    float(values.mean()-1.96*se), float(values.mean()+1.96*se)]}
+        (self.output/f"iter_{iteration:02d}"/'paired_policy_comparison.json').write_text(
+            json.dumps({"replicates": len(rows), "metrics": comparisons}, indent=2))
         return rows
 
     def run(self):
@@ -590,22 +615,26 @@ class Experiment:
                   f"independent expected spend={expected:.6f}, lambda next={lam:.6f}", flush=True)
         pd.DataFrame(self.planning_trace).to_csv(self.output/'planning_belief_states.csv', index=False)
         summary = {"country": self.engine.country, "config": asdict(self.config), "protocol": PROTOCOL,
-            "calendar": study_calendar(),
+            "calendar": study_calendar(self.engine.country),
             "transmission_process": self.engine.transmission_process.manifest(),
             "social_budget": self.engine.budget, "government_reference": references,
             "health_denominators": self.references, "pf_counters": self.counters,
             "planning_trace_rows_seen": self.stats["planning_trace_seen"], "planning_trace_rows_saved": len(self.planning_trace),
             "network_updates": self.stats["network_updates"], "per_decision_fits": self.stats["fits"],
             "worker_pids": self.stats["worker_pids"], "state_feature_count": len(self.engine.feature_names()),
-            "feature_statistics": ["posterior_median", "posterior_standard_deviation"],
-            "uses_current_simulated_truth_fallback": self.config.oracle,
-            "oracle_correction_scope": "policy point estimates only; PF particles, weights and standard deviations retained",
-            "oracle_changes_posterior_uncertainty": False,
+            "feature_statistics": ["posterior_mean", "posterior_standard_deviation"],
+            "action_history_lags": 1,
+            "evaluation_uses_paired_initial_states_and_daily_streams": True,
+            "health_accounting": "Deaths and ICU patient-days through study_end; no additional pending-death penalty",
+            "retrospective_transmission_scenarios_used": False,
+            "uses_current_simulated_truth_fallback": self.config.model_assistance,
+            "model_assistance_scope": "policy point estimates only; PF particles, weights and standard deviations retained",
+            "model_assistance_changes_posterior_uncertainty": False,
             "uses_future_deployment_truth_in_planning": False,
             "uses_real_future_observations_in_counterfactual_filters": False,
             "new_model_parameter_fit": False, "dual_update_source": "independent closed-loop policy evaluations",
             "nested_evaluation_mc_workers": 1,
-            "method": "Original per-decision bootstrapped Double-DQN fitted-Q; PF training/MC and median/SD features",
+            "method": "Per-decision bootstrapped Double-DQN fitted-Q; PF training/MC and 41 mean/SD features",
             "status": "simulation research run" if self.config.profile == "research" else "smoke validation, not a scientific production result"}
         if self.counters["planning"]["pf_updates"] == 0 or self.stats["network_updates"] == 0:
             raise RuntimeError("Run did not exercise PF planning and network fitting")

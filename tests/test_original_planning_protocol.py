@@ -39,8 +39,8 @@ class OriginalPlanningProtocol(unittest.TestCase):
 
     def test_fitted_q_matches_supplied_original_member_exactly(self):
         rng=np.random.default_rng(14)
-        ds=Dataset(rng.normal(size=(24,83)).astype('float32'),rng.integers(64,size=24),
-                   rng.normal(size=24).astype('float32'),rng.normal(size=(24,83)).astype('float32'),
+        ds=Dataset(rng.normal(size=(24,41)).astype('float32'),rng.integers(64,size=24),
+                   rng.normal(size=24).astype('float32'),rng.normal(size=(24,41)).astype('float32'),
                    np.array([0,1]*12,dtype='float32'),np.ones((24,64),bool),np.arange(24),np.zeros(24))
         for country in ('england','belgium'):
             cfg=RunConfig.smoke(country);cfg.batch_size=8

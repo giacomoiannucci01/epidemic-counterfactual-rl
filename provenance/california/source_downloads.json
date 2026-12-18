@@ -1,0 +1,56 @@
+[
+  {
+    "file": "cdph_demographics.csv",
+    "url": "https://data.chhs.ca.gov/dataset/f333528b-4d38-4814-bebb-12db1f10f535/resource/e2c6a86b-d269-4ce1-b484-570353265183/download/covid19casesdemographics.csv",
+    "sha256": "b617bc7cfd8db597307832cff428391faa040f1c9ba30de2c8a93d48a95147e9",
+    "bytes": 812960
+  },
+  {
+    "file": "cdph_hospitals.csv",
+    "url": "https://data.chhs.ca.gov/dataset/2df3e19e-9ee4-42a6-a087-9761f82033f6/resource/47af979d-8685-4981-bced-96a6b79d3ed5/download/covid19hospitalbycounty.csv",
+    "sha256": "4e3812ec8514a9561d974750d93b6b7eb0085cbf196d73b50e8ee8de42bcc993",
+    "bytes": 3296422
+  },
+  {
+    "file": "hhs_california_to_apr01.csv",
+    "url": "https://healthdata.gov/resource/g62h-syeh.csv?state=CA&%24where=date%20between%20%272020-08-01T00%3A00%3A00%27%20and%20%272021-04-01T23%3A59%3A59%27&%24limit=1000&%24order=date",
+    "sha256": "fed742b6340245c253f8212ea9f243a0b5ae2ab10db1c5cebf8035ec6c5cc2ec",
+    "bytes": 209921
+  },
+  {
+    "file": "census_2019_california_agesex.xlsx",
+    "url": "https://www2.census.gov/programs-surveys/popest/tables/2010-2019/state/detail/sc-est2019-agesex-06.xlsx",
+    "sha256": "71ec899fe97c2cf819de042d76b30cfb4efe5716e65d0fef06abad451ed22e8c",
+    "bytes": 22448
+  },
+  {
+    "file": "mistry_california_home.csv",
+    "url": "https://raw.githubusercontent.com/epistorm/epydemix-data/main/data/United_States__California/contact_matrices/mistry_2021/contacts_matrix_home.csv",
+    "sha256": "8d740a21d3ef7877b1f579cff7a0f6d7e11298e74b19326e6bc4a3a72fdab540",
+    "bytes": 147590
+  },
+  {
+    "file": "mistry_california_school.csv",
+    "url": "https://raw.githubusercontent.com/epistorm/epydemix-data/main/data/United_States__California/contact_matrices/mistry_2021/contacts_matrix_school.csv",
+    "sha256": "2892af9d5e61376efe5b492e4b78798e2f6c03d566fff4127325262cc393b8f5",
+    "bytes": 138762
+  },
+  {
+    "file": "mistry_california_work.csv",
+    "url": "https://raw.githubusercontent.com/epistorm/epydemix-data/main/data/United_States__California/contact_matrices/mistry_2021/contacts_matrix_work.csv",
+    "sha256": "6b4941971a2dcdd974d329ba7992cfc114cf6471531a4d98fd8b64bad75052a0",
+    "bytes": 107513
+  },
+  {
+    "file": "mistry_california_community.csv",
+    "url": "https://raw.githubusercontent.com/epistorm/epydemix-data/main/data/United_States__California/contact_matrices/mistry_2021/contacts_matrix_community.csv",
+    "sha256": "ff891ef267b0e09ece4352b334111d3fc34647c31a72a7f14c0481c083cdb2bd",
+    "bytes": 146664
+  },
+  {
+    "file": "mistry_california_all.csv",
+    "url": "https://raw.githubusercontent.com/epistorm/epydemix-data/main/data/United_States__California/contact_matrices/mistry_2021/contacts_matrix_all.csv",
+    "sha256": "9e35cf3f146e8af4a750c6486ab68a840dfa24d6b0e91e2f2c47d1e4da8de1ee",
+    "bytes": 136455
+  }
+]

@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-18",
+  "scope": "Counterfactual RL with fixed epidemic parameters and social budgets",
+  "source_archives": {
+    "california_RL_retrospective_15iter_20261202.zip": "cc138dcb81f2cd5a667142ee18ca2c3c5160344934098ef5084175bfb64a45c9"
+  },
+  "california_parameter_member": "california_rl_retrospective_20261202/data/california/diagnostic_clinical_profile.json",
+  "california_initial_cloud_member": "california_rl_retrospective_20261202/data/california/validated_initial_cloud_oct11.npz",
+  "parameter_estimation_performed": false,
+  "budgets_recalculated": false,
+  "fixed_social_budgets": {
+    "england": 25.0645,
+    "belgium": 61.713590902679336,
+    "california": 44.34727716242544
+  },
+  "state": {
+    "dimension": 41,
+    "summary_statistics": [
+      "posterior_mean",
+      "posterior_standard_deviation"
+    ],
+    "quantities_per_age": [
+      "S",
+      "E1+E2",
+      "I1+I2",
+      "H",
+      "U",
+      "q"
+    ],
+    "action_history_lags": 1
+  },
+  "calendar": {
+    "england": {
+      "control_start": "2020-10-12",
+      "control_end": "2021-01-17",
+      "control_days": 98,
+      "decision_lengths": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+      ],
+      "tail_start": "2021-01-18",
+      "tail_days": 54,
+      "study_end": "2021-03-12",
+      "study_days": 152
+    },
+    "belgium": {
+      "control_start": "2020-10-12",
+      "control_end": "2021-01-17",
+      "control_days": 98,
+      "decision_lengths": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+      ],
+      "tail_start": "2021-01-18",
+      "tail_days": 54,
+      "study_end": "2021-03-12",
+      "study_days": 152
+    },
+    "california": {
+      "control_start": "2020-10-12",
+      "control_end": "2021-01-17",
+      "control_days": 98,
+      "decision_lengths": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+      ],
+      "tail_start": "2021-01-18",
+      "tail_days": 42,
+      "study_end": "2021-02-28",
+      "study_days": 140
+    }
+  },
+  "fixed_parameter_update_effective_from": "2020-12-07",
+  "additional_simulation_support": "Current simulated state may correct the policy point estimate after PF error; particles, weights and SDs retained",
+  "rollout_roots": "Always sampled from full weighted joint posterior",
+  "health_accounting": "Deaths and ICU occupancy summed through study_end; social cost during the 98 control days",
+  "independent_evaluation": "Paired initial latent states, common daily random streams, distinct policy-specific observations",
+  "full_research_training_executed": false
+}

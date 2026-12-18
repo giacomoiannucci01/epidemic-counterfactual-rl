@@ -32,22 +32,19 @@ class ScientificContracts(unittest.TestCase):
         np.testing.assert_allclose(sd,[np.sqrt(18.75),np.sqrt(75.)])
 
     def test_each_country_features_and_calendar_switch(self):
-        for country in ['england','belgium']:
+        for country in ['england','belgium','california']:
             with self.subTest(country=country):
                 e=Engine(country);b=e.initial_belief(24,2026)
                 names=e.feature_names();f=e.features(b,[np.array([.2,.4,.7])],CONTROL_DAYS,0)
-                self.assertEqual(len(names),83);self.assertEqual(len(f),83)
-                for age in ['0_44','45_64','65_plus']:
-                    for state in ['S','E1','E2','I1','I2','H','U','R','D','q']:
-                        self.assertIn(f'{age}_{state}_median',names);self.assertIn(f'{age}_{state}_std',names)
-                self.assertEqual(f[names.index('previous_action_lag1_65_plus')],np.float32(.7))
-                if country=='belgium':
-                    self.assertFalse(np.array_equal(e.model(date(2020,11,30)).p_hospital,e.model(date(2020,12,1)).p_hospital))
-                else:
-                    self.assertFalse(np.array_equal(e.model(date(2020,12,14)).p_icu,e.model(date(2020,12,15)).p_icu))
+                self.assertEqual(len(names),41);self.assertEqual(len(f),41)
+                for age in e.ages:
+                    for state in ['S','E','I','H','U','q']:
+                        self.assertIn(f'{age}_{state}_mean',names);self.assertIn(f'{age}_{state}_std',names)
+                self.assertEqual(f[names.index('previous_action_65_plus')],np.float32(.7))
+                self.assertFalse(np.array_equal(e.model(date(2020,12,6)).p_hospital,e.model(date(2020,12,7)).p_hospital))
 
     def test_forecast_does_not_read_current_surveillance(self):
-        for country in ['england','belgium']:
+        for country in ['england','belgium','california']:
             e=Engine(country);a=e.initial_belief(16,2026);b=a.copy()
             action=e.government_action(START)
             e.predict(a,action,START,np.random.default_rng(71))
@@ -58,14 +55,14 @@ class ScientificContracts(unittest.TestCase):
             np.testing.assert_array_equal(ya,yb)
             np.testing.assert_array_equal(a.x,b.x)
 
-    def test_oracle_corrects_point_and_preserves_particle_uncertainty(self):
-        for country in ['england','belgium']:
+    def test_model_assistance_corrects_point_and_preserves_particle_uncertainty(self):
+        for country in ['england','belgium','california']:
             e=Engine(country);b=e.initial_belief(16,2026)
             t=e.sample_truth(b,np.random.default_rng(3))
             b.logq[:]=np.log(1e-7)+np.linspace(-.5,.5,b.n)[:,None]
             before=b.copy();median,sd=e.state_statistics(b)
             features=e.features(b,[],CONTROL_DAYS,0)
-            corrected,triggers=e.oracle_gate(b,t,phase='planning')
+            corrected,triggers=e.assist_filter(b,t,phase='planning')
             self.assertTrue(triggers)
             for (name,a),(_,old) in zip(corrected.particle_arrays(),before.particle_arrays()):
                 np.testing.assert_array_equal(a,old,err_msg=name)
@@ -75,9 +72,10 @@ class ScientificContracts(unittest.TestCase):
             np.testing.assert_array_equal(e.policy_statistics(corrected)[1],sd)
             self.assertTrue(np.any(sd>0))
             after=e.features(corrected,[],CONTROL_DAYS,0)
-            np.testing.assert_array_equal(after[1:72:2],features[1:72:2])
-            np.testing.assert_array_equal(after[72:],features[72:])
-            self.assertEqual(e.counters['planning']['oracle_resets'],1)
+            sd_indices=[i for i,name in enumerate(e.feature_names()) if name.endswith('_std')]
+            np.testing.assert_array_equal(after[sd_indices],features[sd_indices])
+            np.testing.assert_array_equal(after[36:],features[36:])
+            self.assertEqual(e.counters['planning']['model_assistance_events'],1)
 
     def test_model_transition_matches_original_kernel_exactly(self):
         # Compare all compartments/flows against the supplied original model

@@ -1,6 +1,6 @@
 """The existing eight-compartment stochastic model and country observation laws.
 
-Ordered, exclusive binomial exits follow the archived England/Belgium model.
+Ordered, exclusive binomial exits follow the archived compartment model.
 Particle filtering is used for both deployment and hypothetical planning paths.
 No parameter estimation is performed in this module.
 """
@@ -23,6 +23,11 @@ from .paths import ROOT
 from .transmission import TransmissionProcess
 
 AGES = ("0_44", "45_64", "65_plus")
+COUNTRY_AGES = {"england": AGES, "belgium": AGES,
+                "california": ("0_49", "50_64", "65_plus")}
+POLICY_STATES = ("S", "E", "I", "H", "U", "q")
+PAPER_BUDGETS = {"england": 25.0645, "belgium": 61.713590902679336,
+                 "california": 44.34727716242544}
 COMPARTMENTS = ("S", "E1", "E2", "I1", "I2", "H", "U", "R")
 S, E1, E2, I1, I2, H, U, R = range(8)
 START, END = date(2020, 10, 12), date(2021, 3, 12)
@@ -34,11 +39,12 @@ TAIL_DAYS = (END-CONTROL_END).days
 STUDY_DAYS = (END-START).days+1
 
 
-def study_calendar():
+def study_calendar(country="england"):
+    end = date(2021, 2, 28) if country == "california" else END
     return {"control_start": START.isoformat(), "control_end": CONTROL_END.isoformat(),
             "control_days": CONTROL_DAYS, "decision_lengths": list(DECISION_LENGTHS),
-            "tail_start": TAIL_START.isoformat(), "tail_days": TAIL_DAYS,
-            "study_end": END.isoformat(), "study_days": STUDY_DAYS}
+            "tail_start": TAIL_START.isoformat(), "tail_days": (end-CONTROL_END).days,
+            "study_end": end.isoformat(), "study_days": (end-START).days+1}
 
 
 def systematic_resample(weights, rng):
@@ -68,6 +74,14 @@ def weighted_summary(values, weights):
     return median, std
 
 
+def weighted_moments(values, weights):
+    """Weighted posterior mean and population SD."""
+    values, weights = np.asarray(values, float), np.asarray(weights, float)
+    weights = weights / weights.sum()
+    mean = weights @ values
+    return mean, np.sqrt(np.maximum(weights @ np.square(values-mean), 0.))
+
+
 @dataclass
 class Cloud:
     x: np.ndarray
@@ -80,18 +94,18 @@ class Cloud:
     mv_prev: np.ndarray
     deaths: np.ndarray
     logw: np.ndarray
-    # Current-time privileged point estimate, separate from PF uncertainty.
-    # Its particle arrays hold one simulated truth; they never replace this PF.
-    oracle_state: Cloud | None = None
+    # Model-assisted current policy estimate, separate from PF uncertainty.
+    # It holds one current simulated state and never replaces the PF cloud.
+    assisted_state: Cloud | None = None
 
     def particle_arrays(self):
-        return [(f.name, getattr(self, f.name)) for f in fields(self) if f.name != "oracle_state"]
+        return [(f.name, getattr(self, f.name)) for f in fields(self) if f.name != "assisted_state"]
 
     def fingerprint_arrays(self):
         arrays = [value for _, value in self.particle_arrays()]
-        arrays.append(np.array([self.oracle_state is not None], dtype=np.uint8))
-        if self.oracle_state is not None:
-            arrays.extend(value for _, value in self.oracle_state.particle_arrays())
+        arrays.append(np.array([self.assisted_state is not None], dtype=np.uint8))
+        if self.assisted_state is not None:
+            arrays.extend(value for _, value in self.assisted_state.particle_arrays())
         return arrays
 
     @property
@@ -108,22 +122,22 @@ class Cloud:
 
     def copy(self):
         result = Cloud(*(value.copy() for _, value in self.particle_arrays()))
-        if self.oracle_state is not None:
-            result.oracle_state = self.oracle_state.copy()
+        if self.assisted_state is not None:
+            result.assisted_state = self.assisted_state.copy()
         return result
 
     def subset(self, indices):
         result = Cloud(*(value[indices].copy() for _, value in self.particle_arrays()))
         result.logw[:] = -math.log(result.n)
-        if self.oracle_state is not None:
-            result.oracle_state = self.oracle_state.copy()
+        if self.assisted_state is not None:
+            result.assisted_state = self.assisted_state.copy()
         return result
 
     def resample(self, indices):
         for name, value in self.particle_arrays():
             setattr(self, name, value[indices].copy())
         self.logw[:] = -math.log(self.n)
-        self.oracle_state = None
+        self.assisted_state = None
 
 
 class Engine:
@@ -139,9 +153,11 @@ class Engine:
         self.params = import_module(f"epidemic_rl.parameters_{self.country}")
 
     def __init__(self, country):
-        if country not in ("england", "belgium"):
-            raise ValueError("Choose england or belgium")
+        if country not in COUNTRY_AGES:
+            raise ValueError("Choose england, belgium or california")
         self.country = country
+        self.ages = COUNTRY_AGES[country]
+        self.end = date.fromisoformat(study_calendar(country)["study_end"])
         self.params = import_module(f"epidemic_rl.parameters_{country}")
         self.transmission_process = TransmissionProcess(**self.params.TRANSMISSION_PROCESS)
         self.base = Model.from_dict(copy.deepcopy(self.params.INITIAL_MODEL))
@@ -149,13 +165,14 @@ class Engine:
         self.data_dir = ROOT / "data" / country
         self.observed = pd.read_csv(self.data_dir / "pf_observations.csv", parse_dates=["date"]).set_index("date")
         self.gov = pd.read_csv(self.data_dir / "government_actions.csv", parse_dates=["date"]).set_index("date")
-        self.scenario_q = pd.read_csv(self.data_dir / "scenario_q.csv", parse_dates=["date"]).set_index("date")
+        scenario_path = self.data_dir / "scenario_q.csv"
+        self.scenario_q = (pd.read_csv(scenario_path, parse_dates=["date"]).set_index("date")
+                           if scenario_path.exists() else pd.DataFrame())
         if country == "england":
             self.home = np.asarray(self.params.HOUSEHOLD_SHARE) * self.base.contact_matrix
             self.nonhome = self.base.contact_matrix - self.home
             self.case_ages = AGES
             self.obs_columns = [f"cases_{a}" for a in AGES] + [f"hospital_additions_{a}" for a in AGES] + ["mv_beds_all_ages"]
-            self.budget = 30.0
             self.rho_sd = self.params.OBSERVATION_PARAMETERS["adaptive_process_selection"]["sigma_logit_rho_week"] / np.sqrt(7)
             self.mapping = np.eye(3)
             self.weekday = np.ones((7, 7))
@@ -172,37 +189,43 @@ class Engine:
             self.case_scale = np.array([op["case_age_calibration_scale"][a] for a in AGES])
             self.pi_mv = op["mv_delta"]["pi_mv_calibration_only"]
             self.c_mv = op["mv_delta"]["sigma_sqrt_previous_level_coefficient"]
-        else:
+        elif country == "belgium":
             self.home = np.asarray(self.params.HOUSEHOLD_CONTACTS)
             self.nonhome = np.asarray(self.params.NONHOUSEHOLD_CONTACTS)
             self.case_ages = ("0_39", "40_59", "60_plus")
             self.obs_columns = [f"cases_{a}" for a in self.case_ages] + ["admissions_total", "icu_occupied_total"]
             self.mapping = np.asarray(self.params.OBSERVATION_MAPPING)
             self.weekday = np.asarray(self.params.WEEKDAY_FACTORS)
-            self.budget = float(getattr(self.params, "GOVERNMENT_BUDGET", 61.713590902679336))
             self.rho_sd = 0.
             self.bootstrap_contacts = pd.read_csv(self.data_dir / "bootstrap_contacts.csv", parse_dates=["date"]).set_index("date")
+        else:
+            self.home = np.asarray(self.params.HOUSEHOLD_CONTACTS)
+            self.nonhome = np.asarray(self.params.NONHOUSEHOLD_CONTACTS)
+            self.case_ages = self.ages
+            self.obs_columns = [f"cases_{a}" for a in self.ages] + [
+                "admissions_reported_previous_day", "hospital_non_icu_total", "icu_occupied_total"]
+            self.rho_sd = 0.
         mortality = self.params.MORTALITY
-        self.mortality = np.array([[mortality[a][key] for a in ("0-44", "45-64", "65+")]
-                                  for key in ("p_death_given_I2_to_R", "p_death_given_H_to_R", "p_death_given_U_to_R")])
+        self.mortality = (np.asarray(mortality, float) if country == "california" else
+            np.array([[mortality[a][key] for a in ("0-44", "45-64", "65+")]
+                for key in ("p_death_given_I2_to_R", "p_death_given_H_to_R", "p_death_given_U_to_R")]))
         self._models = {}
-        self.counters = {phase: {"pf_updates": 0, "oracle_resets": 0} for phase in ("planning", "deployment", "evaluation", "historical", "bootstrap")}
+        self.counters = {phase: {"pf_updates": 0, "model_assistance_events": 0} for phase in ("planning", "deployment", "evaluation", "historical", "bootstrap")}
         initial = self.contact_loss(np.array([1., 1., 1.]))
         if abs(initial) > 1e-10:
             raise ValueError("All-one actions must cost zero")
-        raw_budget = sum(self.contact_loss(self.government_action(d.date())) for d in pd.date_range(START, CONTROL_END))
-        self.cost_scale = self.budget / raw_budget
+        self.budget = PAPER_BUDGETS[country]
+        self.cost_scale = 1.
 
     def model(self, dt):
         if dt in self._models:
             return self._models[dt]
         values = copy.deepcopy(self.params.INITIAL_MODEL)
-        if self.country == "belgium" and dt >= date(2020, 12, 1):
+        if self.country in ("belgium", "california") and dt >= date(2020, 12, 7):
             values = copy.deepcopy(self.params.DECEMBER_MODEL)
-        if self.country == "england" and date(2020, 12, 15) <= dt <= date(2021, 1, 31):
+        if self.country == "england" and dt >= date(2020, 12, 7):
             p = self.params.LATE_CALIBRATION
-            j = min((dt-date(2020, 12, 15)).days // 7, 6)
-            values["p_hospital"] = np.clip(np.array(values["p_hospital"]) * p["hospital_admission_multiplier_by_age"] * p["hospital_weekly_multiplier"][j], 1e-9, .99)
+            values["p_hospital"] = np.clip(np.array(values["p_hospital"]) * p["hospital_admission_multiplier_by_age"], 1e-9, .99)
             values["p_icu"] = np.clip(np.array(values["p_icu"]) * p["icu_branch_multiplier_by_age"], 1e-9, .99)
             values["p_exit_icu"] *= p["icu_exit_multiplier"]
         model = Model.from_dict(values)
@@ -220,7 +243,7 @@ class Engine:
         return self.home + scale[:, None] * self.nonhome * scale[None, :]
 
     def government_action(self, dt):
-        return self.gov.loc[pd.Timestamp(dt), [f"a_{a}" for a in AGES]].to_numpy(float)
+        return self.gov.loc[pd.Timestamp(dt), [f"a_{a}" for a in self.ages]].to_numpy(float)
 
     def contact_loss(self, action):
         baseline = self.home + self.nonhome
@@ -229,6 +252,18 @@ class Engine:
 
     def initial_belief(self, n, seed):
         rng = np.random.default_rng(seed)
+        if self.country == "california":
+            with np.load(self.data_dir / "initial_cloud_oct11.npz") as archive:
+                x, ch, logq = (archive[k].copy() for k in ("x", "ch", "logq"))
+                previous = archive["previous_admissions"].copy()
+                count = len(x)
+                b = Cloud(x, ch, np.stack([previous, previous], axis=2), logq,
+                    np.zeros(count), np.zeros((count, 3)), x[:, :, U].sum(axis=1).astype(float),
+                    np.zeros(count), np.zeros((count, 3), dtype=np.int64), archive["logw"].copy())
+            if n != count:
+                b = b.subset(rng.choice(count, size=n, replace=True, p=b.weights))
+            self.assert_valid(b)
+            return b
         prior = self.params.INITIAL_PRIOR
         base = initial_cloud(np.asarray(prior["mean_x"]), np.asarray(prior["mean_case_history"]),
                              np.asarray(prior["mean_hospital_history"]), self.base, n,
@@ -255,28 +290,27 @@ class Engine:
         return b
 
     def sample_truth(self, belief, rng):
-        if belief.oracle_state is not None:
-            # Planning starts from the corrected known current state, while its
-            # filtering cloud retains the independently estimated uncertainty.
-            return belief.oracle_state.copy()
-        return belief.subset(np.array([rng.choice(belief.n, p=belief.weights)]))
+        # Rollout roots always sample the complete joint posterior (D.2).
+        truth = belief.subset(np.array([rng.choice(belief.n, p=belief.weights)]))
+        truth.assisted_state = None
+        return truth
 
     def infection_force(self, b, action, dt):
-        """Paper equation: q_g,t * sum_h C_gh,t(a_t)*(I1_h+xi*I2_h)/N_h."""
+        """q_g,t * sum_h C_gh,t(a_t)*(I1_h+xi*I2_h)/N_h."""
         model = self.model(dt)
         infectious = (b.x[:, :, I1] + model.xi*b.x[:, :, I2])/self.population
         return np.exp(b.logq) * (infectious @ self.contacts(action, dt).T)
 
     def predict(self, b, action, dt, rng, *, scenario=False):
         # A point correction is valid only at its current time, not tomorrow.
-        b.oracle_state = None
+        b.assisted_state = None
         model = self.model(dt)
         self.transmission_process.advance(b.logq, rng)
         if self.country == "england":
             b.zrho += rng.normal(0, self.rho_sd, size=b.n)
         if scenario and pd.Timestamp(dt) in self.scenario_q.index:
             b.logq[:] = np.log(self.scenario_q.loc[pd.Timestamp(dt)].to_numpy(float))
-        # Do not clip the paper's Gaussian log innovations to fitting bounds.
+        # Gaussian log innovations are not clipped to fitting bounds.
         if not np.isfinite(b.logq).all():
             raise RuntimeError("Nonfinite transmission process")
         x = b.x
@@ -294,7 +328,8 @@ class Engine:
         b.x[:, :, S] -= a; b.x[:, :, E1] += a-eb; b.x[:, :, E2] += eb-ec
         b.x[:, :, I1] += ec-idi; b.x[:, :, I2] += idi-ih-ir
         b.x[:, :, H] += ih-hu-hr; b.x[:, :, U] += hu-ur; b.x[:, :, R] += ir+hr+ur
-        deaths = sum(rng.binomial(flow, p) for flow, p in zip((ir, hr, ur), self.mortality))
+        mortality = self.params.mortality_at(dt) if self.country == "california" else self.mortality
+        deaths = sum(rng.binomial(flow, p) for flow, p in zip((ir, hr, ur), mortality))
         b.deaths += deaths
         b.ch = shift_history(b.ch, a); b.hh = shift_history(b.hh, ih)
         self.assert_valid(b)
@@ -303,6 +338,11 @@ class Engine:
 
     def observation_components(self, b, dt):
         model = self.model(dt)
+        if self.country == "california":
+            cases = (b.ch @ model.delay_case) * model.rho_case
+            mu = np.column_stack([cases, b.hh[:, :, 1].sum(axis=1),
+                                  b.x[:, :, H].sum(axis=1), b.x[:, :, U].sum(axis=1)])
+            return np.maximum(mu * self.params.WEEKDAY_FACTORS[dt.weekday()], 1e-8)
         if self.country == "belgium":
             cases = ((b.ch @ model.delay_case) * model.rho_case) @ self.mapping.T
             mu = np.column_stack([cases, b.hh[:, :, 0].sum(axis=1), b.x[:, :, U].sum(axis=1)])
@@ -317,6 +357,11 @@ class Engine:
 
     def draw_observations(self, b, dt, rng):
         model = self.model(dt)
+        if self.country == "california":
+            mu = self.observation_components(b, dt)
+            phi = np.broadcast_to(self.params.observation_phi(dt), mu.shape).copy()
+            phi[rng.random(b.n) < .01, :3] *= .05
+            return rng.negative_binomial(phi, phi/(phi+mu))
         if self.country == "belgium":
             mu = self.observation_components(b, dt)
             phi = np.array([model.phi_case]*3+[45., 45.])
@@ -340,10 +385,17 @@ class Engine:
 
     def assimilate(self, b, y, dt, rng, phase="deployment"):
         """Weight the already propagated predictive particles, then resample."""
-        b.oracle_state = None
+        b.assisted_state = None
         y = np.asarray(y, float)
         model = self.model(dt)
-        if self.country == "belgium":
+        if self.country == "california":
+            mu = self.observation_components(b, dt)
+            phi = self.params.observation_phi(dt)
+            usual = nb_logpmf(y[:3], mu[:, :3], phi[:3]).sum(axis=1)
+            outlier = nb_logpmf(y[:3], mu[:, :3], phi[:3]*.05).sum(axis=1)
+            ll = np.logaddexp(np.log(.99)+usual, np.log(.01)+outlier)
+            ll += nb_logpmf(y[3:], mu[:, 3:], phi[3:]).sum(axis=1)
+        elif self.country == "belgium":
             mu = self.observation_components(b, dt)
             ll = nb_logpmf(y, np.maximum(mu, 1e-12), np.array([model.phi_case]*3+[45.,45.])).sum(axis=1)
         else:
@@ -370,16 +422,21 @@ class Engine:
         self.assert_valid(b)
         return {"ess_fraction": ess/b.n, "resampled": bool(resampled), "logscore": float(evidence)}
 
-    def oracle_gate(self, b, truth, *, enabled=True, phase="deployment"):
-        """Correct the policy point estimate; leave PF particles and SD intact."""
-        b.oracle_state = None
+    def assist_filter(self, b, truth, *, enabled=True, phase="deployment"):
+        """Use current simulator state to assist a drifting PF policy estimate.
+
+        This simulation-only support changes no particles, weights or SDs.
+        A new propagation expires the point correction. Historical filtering
+        calls assimilate directly and never has access to a simulated state.
+        """
+        b.assisted_state = None
         if not enabled:
             return b, []
         triggers = []
-        med, _ = self.state_statistics(b)
+        med, _ = weighted_moments(self.state_matrix(b), b.weights)
         true = self.state_matrix(truth)[0]
         keys = self.state_names()
-        for g, age in enumerate(AGES):
+        for g, age in enumerate(self.ages):
             for key, floor, limit in (("E",80.,1.30),("I",40.,1.25),("H",5.,1.5),("U",3.,1.5)):
                 j = g*12+keys.index(key)
                 ratio = (true[j]+floor)/(med[j]+floor)
@@ -395,39 +452,42 @@ class Engine:
         if triggers:
             self.correct_policy_point(b, truth)
             # Keep the existing diagnostic counter name for output compatibility.
-            self.counters[phase]["oracle_resets"] += 1
+            self.counters[phase]["model_assistance_events"] += 1
         return b, triggers
 
     @staticmethod
     def correct_policy_point(belief, truth):
-        belief.oracle_state = truth.copy()
-        belief.oracle_state.oracle_state = None
+        belief.assisted_state = truth.copy()
+        belief.assisted_state.assisted_state = None
 
     def step_with_filter(self, truth, belief, action, dt, rng_truth, rng_pf,
-                         *, phase="deployment", oracle=True, scenario=False):
-        metrics = self.predict(truth, action, dt, rng_truth, scenario=scenario)
-        y = self.draw_observations(truth, dt, rng_truth)[0]
+                         *, phase="deployment", model_assistance=True, scenario=False):
+        # Fixed daily seed consumption keeps paired transmission and reporting
+        # streams aligned even when different actions change binomial draws.
+        transition_seed, observation_seed = rng_truth.integers(0, 2**63-1, size=2)
+        metrics = self.predict(truth, action, dt, np.random.default_rng(transition_seed), scenario=scenario)
+        y = self.draw_observations(truth, dt, np.random.default_rng(observation_seed))[0]
         self.condition_observation_states(truth, y, dt)
         self.predict(belief, action, dt, rng_pf)
         try:
             diagnostic = self.assimilate(belief, y, dt, rng_pf, phase)
         except RuntimeError as error:
-            if not oracle or "Particle weights collapsed" not in str(error):
+            if not model_assistance or "Particle weights collapsed" not in str(error):
                 raise
             # Failed likelihood update: retain the predictive cloud and its
             # uncertainty, condition observation buffers, and correct only the
             # current policy point. No replicated-truth particle collapse.
             self.condition_observation_states(belief, y, dt)
             self.correct_policy_point(belief, truth)
-            self.counters[phase]["oracle_resets"] += 1
+            self.counters[phase]["model_assistance_events"] += 1
             self.counters[phase]["pf_updates"] += 1
             weights = belief.weights
             diagnostic = {"ess_fraction": float(1/np.dot(weights, weights)/belief.n),
                           "resampled": False, "logscore": None,
-                          "observation_update_failed": True, "oracle_point_corrected": True}
+                          "observation_update_failed": True, "model_point_corrected": True}
             return truth, belief, y, metrics, diagnostic, ["numeric_filter_collapse"]
-        belief, triggers = self.oracle_gate(belief, truth, enabled=oracle, phase=phase)
-        diagnostic["oracle_point_corrected"] = bool(triggers)
+        belief, triggers = self.assist_filter(belief, truth, enabled=model_assistance, phase=phase)
+        diagnostic["model_point_corrected"] = bool(triggers)
         return truth, belief, y, metrics, diagnostic, triggers
 
     @staticmethod
@@ -441,43 +501,46 @@ class Engine:
         return states.reshape(b.n, -1)
 
     def state_statistics(self, b):
-        """Actual weighted PF posterior statistics, unaffected by the oracle."""
+        """Actual PF median and SD, unaffected by model assistance."""
         return weighted_summary(self.state_matrix(b), b.weights)
 
     def policy_statistics(self, b):
-        median, std = self.state_statistics(b)
-        if b.oracle_state is not None:
-            median = self.state_matrix(b.oracle_state)[0].copy()
-        return median, std
+        mean, std = weighted_moments(self.state_matrix(b), b.weights)
+        if b.assisted_state is not None:
+            mean = self.state_matrix(b.assisted_state)[0].copy()
+        return mean, std
 
     def state_row(self, b):
         med, std = self.state_statistics(b)
+        mean, _ = weighted_moments(self.state_matrix(b), b.weights)
         row = {f"{age}_{state}_{stat}": float(values[g*12+j])
-                for g, age in enumerate(AGES) for j, state in enumerate(self.state_names())
-                for stat, values in (("median", med), ("std", std))}
-        center = med if b.oracle_state is None else self.state_matrix(b.oracle_state)[0]
+                for g, age in enumerate(self.ages) for j, state in enumerate(self.state_names())
+                for stat, values in (("mean", mean), ("median", med), ("std", std))}
+        center = self.policy_statistics(b)[0]
         row.update({f"{age}_{state}_policy_estimate": float(center[g*12+j])
-                    for g, age in enumerate(AGES) for j, state in enumerate(self.state_names())})
-        row["oracle_point_corrected"] = b.oracle_state is not None
+                    for g, age in enumerate(self.ages) for j, state in enumerate(self.state_names())})
+        row["model_point_corrected"] = b.assisted_state is not None
         return row
 
     def feature_names(self):
-        return [f"{age}_{state}_{stat}" for age in AGES for state in self.state_names()
-                for stat in ("median", "std")] + [f"previous_action_lag{lag}_{age}" for lag in (1,2,3) for age in AGES] + ["remaining_control_fraction", "remaining_budget_fraction"]
+        return [f"{age}_{state}_{stat}" for age in self.ages for stat in ("mean", "std")
+                for state in POLICY_STATES] + [f"previous_action_{age}" for age in self.ages] + [
+                    "remaining_control_fraction", "remaining_budget_fraction"]
 
     def features(self, b, action_history, remaining_days, spent):
-        med, std = self.policy_statistics(b)
-        scales = np.repeat(self.population.astype(float), 12)
-        for g in range(3):
-            scales[g*12+9] = self.base.q
-        values = np.column_stack([med/scales, std/scales]).ravel().tolist()
+        mean, std = self.policy_statistics(b)
+        indices = [self.state_names().index(state) for state in POLICY_STATES]
+        mean = mean.reshape(3, 12)[:, indices]
+        std = std.reshape(3, 12)[:, indices]
+        scales = np.repeat(self.population.astype(float)[:, None], 6, axis=1)
+        scales[:, -1] = self.base.q
+        values = np.concatenate([mean/scales, std/scales], axis=1).ravel().tolist()
         history = list(action_history)
-        for lag in (1,2,3):
-            values.extend(history[-lag] if len(history)>=lag else np.ones(3))
+        values.extend(history[-1] if history else np.ones(3))
         values.extend([max(remaining_days, 0)/CONTROL_DAYS, (self.budget-spent)/self.budget])
         result = np.asarray(values, np.float32)
         if len(result) != len(self.feature_names()) or not np.isfinite(result).all():
-            raise RuntimeError("Invalid median/SD policy state")
+            raise RuntimeError("Invalid posterior mean/SD policy state")
         return result
 
     def assert_valid(self, b):

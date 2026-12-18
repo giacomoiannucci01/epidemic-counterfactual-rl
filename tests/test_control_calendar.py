@@ -6,7 +6,7 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from epidemic_rl.engine import (Engine, START, CONTROL_DAYS, CONTROL_END,
+from epidemic_rl.engine import (Engine, PAPER_BUDGETS, START, CONTROL_DAYS, CONTROL_END,
     DECISION_LENGTHS, TAIL_START, TAIL_DAYS, END, STUDY_DAYS, study_calendar)
 from epidemic_rl.planning import RunConfig, Simulation
 
@@ -29,17 +29,16 @@ class ControlCalendar(unittest.TestCase):
         self.assertEqual(len(set(control+tail)),152)
         self.assertEqual(study_calendar()['decision_lengths'],[14]*7)
 
-    def test_time_feature_and_government_budget_use_all_98_control_days(self):
-        for country in ('england','belgium'):
+    def test_98_day_time_feature_and_fixed_paper_budget(self):
+        for country in ('england','belgium','california'):
             with self.subTest(country=country):
                 engine=Engine(country);belief=engine.initial_belief(8,2026)
                 index=engine.feature_names().index('remaining_control_fraction')
                 self.assertEqual(engine.features(belief,[],98,0)[index],1.)
                 np.testing.assert_allclose(engine.features(belief,[],14,0)[index],14/98,rtol=1e-7)
                 self.assertEqual(engine.features(belief,[],0,0)[index],0.)
-                total=sum(engine.contact_loss(engine.government_action(t.date()))*engine.cost_scale
-                          for t in pd.date_range(START,CONTROL_END))
-                self.assertAlmostEqual(total,engine.budget,places=10)
+                self.assertEqual(engine.budget,PAPER_BUDGETS[country])
+                self.assertEqual(engine.cost_scale,1.)
 
     def test_last_decision_runs_through_jan17_before_54_government_tail_days(self):
         for country in ('england','belgium'):

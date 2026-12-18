@@ -1,4 +1,4 @@
-"""The epidemic force uses the paper's q_g,t and no separate time factor."""
+"""Latent q_g,t supplies the epidemic force without a separate time factor."""
 from datetime import date
 import unittest
 

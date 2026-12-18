@@ -1,9 +1,4 @@
-"""Original England V18 / Belgian bootstrapped Double-DQN fitted-Q procedure.
-
-The input dimension is now the PF median/SD feature count. The ReLU network,
-bootstraps, target construction, FQI/epoch schedule, AdamW and member seeds are
-those of the supplied sources; independent members run in separate processes.
-"""
+"""Bootstrapped Double-DQN fitted-Q with 41 posterior mean/SD inputs."""
 from dataclasses import dataclass
 import hashlib
 import os
@@ -35,7 +30,7 @@ class Dataset:
 
 
 class QNetwork(nn.Module):
-    def __init__(self, input_dim=83, n_actions=64):
+    def __init__(self, input_dim=41, n_actions=64):
         super().__init__()
         self.net = nn.Sequential(nn.Linear(input_dim, 128), nn.ReLU(),
                                  nn.Linear(128, 128), nn.ReLU(),

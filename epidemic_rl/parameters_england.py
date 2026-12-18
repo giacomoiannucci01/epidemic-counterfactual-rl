@@ -166,7 +166,7 @@ INITIAL_PRIOR = {'mean_x': [[29302940.23186005,
  'mean_hospital_history': [[116.6810794826936], [199.47628833679056], [408.2337505648998]]}
 
 # Existing V18 clinical fit: 15 Dec 2020--31 Jan 2021, applied on those dates; world 0.
-# The paper uses only latent q_g,t in the infection force. The source's separate
+# Only latent q_g,t enters the infection force. The source's separate
 # weekly transmission multipliers are excluded; these clinical values are not refitted.
 LATE_CALIBRATION = {'hospital_weekly_multiplier': [0.8165207684021575,
                                 0.7675629377042172,

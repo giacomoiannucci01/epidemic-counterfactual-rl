@@ -1,0 +1,223 @@
+{
+  "model_age_groups": [
+    "0_49",
+    "50_64",
+    "65_plus"
+  ],
+  "population": [
+    26187347,
+    7317178,
+    6023283
+  ],
+  "single_age_population_0_through_84_then_85_plus": [
+    437220,
+    446451,
+    455055,
+    467312,
+    475149,
+    478107,
+    473360,
+    477022,
+    478333,
+    487598,
+    497616,
+    509144,
+    530029,
+    529117,
+    521302,
+    520040,
+    521053,
+    518758,
+    526417,
+    544699,
+    558154,
+    544330,
+    538902,
+    543689,
+    551794,
+    562600,
+    569335,
+    574943,
+    588729,
+    601237,
+    604047,
+    585336,
+    575671,
+    566111,
+    568175,
+    566805,
+    552585,
+    555306,
+    552361,
+    544236,
+    539523,
+    511638,
+    499061,
+    495806,
+    485525,
+    489231,
+    476825,
+    482996,
+    491189,
+    517425,
+    522928,
+    502720,
+    487631,
+    479266,
+    485256,
+    499284,
+    506857,
+    504261,
+    495858,
+    495638,
+    490955,
+    473955,
+    469070,
+    460931,
+    442568,
+    432899,
+    412145,
+    394024,
+    372297,
+    359287,
+    346690,
+    332029,
+    322360,
+    326527,
+    251341,
+    239816,
+    226295,
+    221922,
+    193085,
+    175057,
+    162894,
+    150858,
+    139547,
+    125741,
+    114771,
+    723698
+  ],
+  "case_age_groups": [
+    "0-49",
+    "50-64",
+    "65+"
+  ],
+  "case_population_mapping": [
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "matrices": {
+    "home": [
+      [
+        3.3302939285472553,
+        0.4677821638997864,
+        0.17991277802929917
+      ],
+      [
+        1.6741391075158452,
+        1.4062768896449231,
+        0.4855987738999683
+      ],
+      [
+        0.7822043805657534,
+        0.5899129536513263,
+        1.5823521142949861
+      ]
+    ],
+    "school": [
+      [
+        4.266586202190367,
+        0.1363212714249664,
+        0.02804147865002687
+      ],
+      [
+        0.48787831022926864,
+        0.06328634898737494,
+        0.007073971795853794
+      ],
+      [
+        0.12191556196203054,
+        0.008593571113501041,
+        0.0035879643853976733
+      ]
+    ],
+    "work": [
+      [
+        2.174157047873047,
+        0.8264403613234435,
+        0.09226622494431792
+      ],
+      [
+        2.9577359627963666,
+        1.128560807214694,
+        0.12466597751542005
+      ],
+      [
+        0.4011446330841351,
+        0.1514461711369574,
+        0.01862901386893541
+      ]
+    ],
+    "community": [
+      [
+        1.9676290093046822,
+        0.5267497888853553,
+        0.3856155781907194
+      ],
+      [
+        1.8851775238647388,
+        0.5037053073519266,
+        0.36665001863005486
+      ],
+      [
+        1.676535695680578,
+        0.44541215314296667,
+        0.3186560345558014
+      ]
+    ]
+  },
+  "clinical_reference": {
+    "p_hospital": [
+      0.003473144635192443,
+      0.01727817630936254,
+      0.055497577007374316
+    ],
+    "p_icu": [
+      0.2411194626550431,
+      0.36936528090077586,
+      0.1704456670934679
+    ],
+    "p_exit_hospital": [
+      0.1456884490795468,
+      0.17579545276105532,
+      0.1523014778430458
+    ],
+    "p_exit_icu": 0.13545451491570937
+  },
+  "clinical_reference_method": "Paper/England 0-44,45-64,65+ risks transferred piecewise by age; hospital risk is population weighted, ICU risk admission weighted, ward exit probability preserves the admission-weighted mean stay. California multipliers are fitted afresh.",
+  "demography": "California 2020 single-year population from the supplied workbook Population_2020 sheet",
+  "workbook_sha256": "ba7960725d40195eea01fb2081a64ab43f233c236b97ec844148f9aceb661a01",
+  "contact_source": "Mistry California 85-age setting matrices; reciprocity with supplied 2020 population enforced before aggregation to 0-49,50-64,65+",
+  "contact_terminal_age_handling": "Age 84 and 85+ combined into the terminal cell of the 85-bin reference",
+  "case_aggregation": "cases_0_49 = original cases_0_17 + original cases_18_49; other two channels unchanged; no case disaggregation",
+  "government_action_source": "Exact action table supplied by the user on 2026-12-01",
+  "government_action_age_assignment": "User requested three revised ages: original first, second and third action values assigned in order to 0-49,50-64,65+",
+  "government_actions_estimated": false,
+  "government_actions_reprojected": false,
+  "action_contact_law": "C_home + diag(sqrt(a)) C_nonhome diag(sqrt(a)), as in the paper",
+  "status": "Refit using fixed user-supplied government actions; assess adequacy from predictive fit and ESS",
+  "government_actions_sha256": "da2286a23c4152700c24aced3b3844ae3694681740268f8f7243db66430195c6"
+}

@@ -1,4 +1,4 @@
-"""Frozen England historical fits with the paper's correlated log-q process.
+"""Frozen England historical fits with correlated log-q dynamics.
 
 Keep the archived clinical/observation parameters, priors, likelihood, contact
 calendar and Dec1--5 replay; change only fixed q to the shared stochastic law.

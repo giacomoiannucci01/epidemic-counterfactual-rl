@@ -1,4 +1,4 @@
-"""Command-line entry point; all scientific model parameters are frozen."""
+"""Command-line entry point for counterfactual RL."""
 from __future__ import annotations
 
 import argparse
@@ -6,13 +6,13 @@ from pathlib import Path
 import json
 
 def country_name(value):
-    return {"uk":"england", "be":"belgium"}.get(value, value)
+    return {"uk":"england", "be":"belgium", "ca":"california"}.get(value, value)
 
 
 def parser():
-    p=argparse.ArgumentParser(description="Particle-filtered epidemic counterfactuals: England or Belgium")
-    p.add_argument('command',choices=['check','historical-fit','run','plot-run','reproduce-saved'])
-    p.add_argument('--country',choices=['england','uk','belgium','be'],required=True,
+    p=argparse.ArgumentParser(description="Particle-filtered epidemic counterfactuals: England, Belgium or California")
+    p.add_argument('command',choices=['check','run','plot-run'])
+    p.add_argument('--country',choices=['england','uk','belgium','be','california','ca'],required=True,
                    help='uk is an alias for England data; this is not a UK-wide dataset')
     p.add_argument('--output',type=Path)
     p.add_argument('--profile',choices=['smoke','parallel-smoke','research'],default='smoke')
@@ -31,9 +31,8 @@ def parser():
     p.add_argument('--eval-episodes',type=int)
     p.add_argument('--eval-mc-rollouts',type=int)
     p.add_argument('--start-method',choices=['auto','fork','spawn','forkserver'],default='auto')
-    p.add_argument('--predictive-draws',type=int,default=20000)
     p.add_argument('--seed',type=int)
-    p.add_argument('--no-oracle',action='store_true',help='Disable simulator-truth recovery (ablation)')
+    p.add_argument('--no-model-assistance',action='store_true',help='Disable simulator-truth recovery (ablation)')
     p.add_argument('--planning-trace-limit',type=int)
     return p
 
@@ -48,21 +47,13 @@ def main():
         from .engine import Engine, study_calendar
         e=Engine(country)
         manifest={'country':country,'observed_rows':len(e.observed),'observed_channels':e.obs_columns,
-                  'calendar':study_calendar(),
+                  'calendar':study_calendar(country),
                   'transmission_process':e.transmission_process.manifest(),
                   'actions_calendar_rows':len(e.gov),'policy_state_features':len(e.feature_names()),
-                  'statistics_in_policy_state':['median','standard deviation'],
-                  'action_history_lags':3,'model_parameter_estimation_at_runtime':False}
+                  'statistics_in_policy_state':['mean','standard deviation'],
+                  'action_history_lags':1,'social_budget':e.budget,
+                  'model_parameter_estimation_at_runtime':False}
         print(json.dumps(manifest,indent=2));return
-    if args.command=='historical-fit':
-        from . import historical
-        kwargs={'particles':args.particles or 5000,'draws':args.predictive_draws}
-        if args.seed is not None:kwargs['seed']=args.seed
-        getattr(historical,country)(output,**kwargs)
-        print('Historical PF figures and diagnostics:',output);return
-    if args.command=='reproduce-saved':
-        from .saved import reproduce
-        reproduce(country,output);print('Saved-analysis figures:',output);return
     from .planning import RunConfig,Experiment
     from .plotting import run_figures
     config=(RunConfig.research(country) if args.profile=='research'
@@ -79,7 +70,7 @@ def main():
         raise ValueError('Choose --episodes or --episodes-by-decision')
     if args.episodes is not None:config.episodes_by_decision=(args.episodes,)*7
     if args.episodes_by_decision is not None:config.episodes_by_decision=tuple(args.episodes_by_decision)
-    config.oracle=not args.no_oracle
+    config.model_assistance=not args.no_model_assistance
     Experiment(country,config,output).run()
     totals=run_figures(country,output)
     print(json.dumps(totals,indent=2));print('Run outputs:',output)

@@ -1,44 +1,71 @@
-# Epidemic counterfactual RL: England and Belgium
+# Epidemic counterfactual RL: England, Belgium and California
 
-This repository runs the existing eight-compartment stochastic epidemic model with fixed, previously estimated parameters. Choose England or Belgium. A particle filter estimates the epidemic state throughout RL training and decision-making. The policy uses the posterior median and standard deviation of each state, together with previous actions, remaining time and remaining budget.
+Counterfactual reinforcement learning for England, Belgium and California using fixed epidemic parameters, particle filtering and DDQN.
 
-Install and test
+## Install
+
 Use Python 3.12.
+
+```bash
 git clone https://github.com/giacomoiannucci01/epidemic-counterfactual-rl.git
 cd epidemic-counterfactual-rl
 python -m venv .venv
-Activate the environment:
-- Linux/macOS: source .venv/bin/activate
-- Windows PowerShell: .\.venv\Scripts\Activate.ps1
-Install dependencies and run the tests:
+```
+
+Activate with `source .venv/bin/activate` on Linux/macOS, or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell, then install:
+
+```bash
 python -m pip install -r requirements.txt
 python -m pip install --no-deps .
 python -m unittest discover -s tests -v
-Run the analysis
-Choose England or Belgium:
-# England
+```
+
+## Run
+
+The three applications use the same RL implementation and input representation.
+
+```bash
 python -m epidemic_rl run --country england --profile research --output outputs/england/research
-
-# Belgium
 python -m epidemic_rl run --country belgium --profile research --output outputs/belgium/research
-For a quick check of the complete workflow:
-python -m epidemic_rl run --country england --profile parallel-smoke --output outputs/england/smoke
-For Belgium, replace england with belgium in both arguments.
-Optional: historical model fit
-Generate the historical case-fit figure and numerical diagnostics:
-python -m epidemic_rl historical-fit --country england --output outputs/england/historical
-Use belgium instead of england for Belgium. Outputs include predictive means, 95% predictive intervals, WAPE and empirical interval coverage.
-Results
-The commands above save results in outputs/england/research/ or outputs/belgium/research/.
-- run_summary.json — configuration and execution diagnostics.
-- dual_trace.csv — lambda updates and social spending.
-- planning_belief_states.csv — state medians and standard deviations during planning.
-- iter_01/ … iter_20/ — trajectories, actions, state uncertainty, period totals and PNG/PDF figures.
-- iter_XX/decision_YY/ — fitted networks, training checkpoints and Monte Carlo diagnostics.
-Change --output to choose another destination.
-Data and model inputs
-Required CSV and Excel observations are included in data/england/ and data/belgium/. Fixed epidemic parameters and their fitting dates are recorded in epidemic_rl/parameters_england.py and epidemic_rl/parameters_belgium.py.
+python -m epidemic_rl run --country california --profile research --output outputs/california/research
+```
 
-The policy receives state medians and standard deviations, the three previous action vectors, remaining time and remaining budget.
-Citation
-Author: Giacomo Iannucci. Use CITATION.cff and record the commit used for your experiment.
+Check the full workflow with reduced simulation counts:
+
+```bash
+python -m epidemic_rl run --country california --profile parallel-smoke --output outputs/california/smoke
+```
+
+Replace `california` with `england` or `belgium` to check the other applications. Research profiles use ten iterations for England and Belgium and 25 for California. Override with `--iterations`; see `--help` for all settings.
+
+Inspect inputs without training, or regenerate figures from a completed run:
+
+```bash
+python -m epidemic_rl check --country california
+python -m epidemic_rl plot-run --country california --output outputs/california/research
+```
+
+## Model and RL
+
+- Seven 14-day decisions run from 12 October 2020 through 17 January 2021. Health outcomes include the subsequent government-action tail through 12 March 2021 for England and Belgium, and 28 February for California.
+- All countries use the **same 41-dimensional input**: for each age group, six posterior means followed by six posterior standard deviations for `S`, `E1 + E2`, `I1 + I2`, `H`, `U` and `q`; then the previous three-component action, remaining control time and remaining budget. Compartments are divided by age-group population and transmission by the fixed reference `q0`.
+- Model ages are 0–44, 45–64 and 65+ in England/Belgium; 0–49, 50–64 and 65+ in California. Belgian observations keep their original reporting ages.
+- Log transmission follows the same zero-drift common/centered-age random walk in all three applications, with daily SDs 0.10 and 0.08. Synthetic surveillance is assimilated daily within training, action-selection and evaluation rollouts. Initial rollout states are sampled from the full weighted joint posterior.
+- The action space contains the 64 combinations of `(1.0, 0.7, 0.4, 0.2)`. Research training uses three bootstrapped networks with hidden widths 128, 128 and 64, Double-DQN targets, Huber loss, AdamW and undiscounted returns. Each decision retrains on the current belief.
+- Fixed social budgets are **25.0645**, **61.713590902679336** and **44.34727716242544** contact-loss days, respectively. Daily cost is the fraction of population-weighted contacts removed. Independent evaluations drive the Lagrangian multiplier updates.
+- Fixed parameters are loaded from `epidemic_rl/parameters_*.py` and `data/california/model_parameters.json`. The clinical update applies from 7 December.
+- Independent RL/government evaluation uses paired initial latent states and common daily random streams. Each arm generates its own epidemic and observations. Reported outcomes are deaths through the study end, ICU patient-days and intervention-period social cost.
+
+## Model assistance
+
+When filtering deviates substantially or its likelihood update fails, model assistance uses the current simulated state to correct the policy point estimate. Particles, weights and standard deviations are retained. Rollout roots still sample the weighted posterior, and corrections expire at the next daily propagation. Events are logged; disable with `--no-model-assistance`.
+
+## Outputs
+
+- `run_summary.json`, `feature_schema.json` and `dual_trace.csv`: settings, feature order, particle-filter diagnostics and multiplier updates.
+- `planning_belief_states.csv`: posterior summaries and model-assistance events during planning.
+- `iter_XX/`: daily trajectories, actions, posterior uncertainty, period totals and PNG/PDF figures.
+- `iter_XX/decision_YY/`: fitted networks, training checkpoints, Monte Carlo rankings and execution timings.
+- `iter_XX/independent_evaluations.json` and `paired_policy_comparison.json`: independent paired policy outcomes and Monte Carlo uncertainty.
+
+Inputs and their source attribution are documented in [DATA_SOURCES.md](DATA_SOURCES.md). Cite [CITATION.cff](CITATION.cff) and record the commit used for an experiment.

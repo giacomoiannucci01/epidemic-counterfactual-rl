@@ -79,7 +79,7 @@ def england(output, particles=5000, draws=20000, seed=20261114):
               'source_sha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in
                   (Path(current.__file__),Path(__file__),Path(old.__file__),Path(__file__).with_name('transmission.py'),
                    Path(__file__).with_name('parameters_england.py'),Path(__file__).with_name('engine.py'))},
-              'oracle_available':False,'checks':checks}
+              'model_assistance_available':False,'checks':checks}
     (output/'historical_fit_manifest.json').write_text(json.dumps(metadata,indent=2))
     return metadata
 
@@ -121,6 +121,6 @@ def belgium(output, particles=5000, draws=20000, seed=2026):
               'updated_fit_dates':['2020-11-03','2020-11-30'],'updated_parameters_apply_from':'2020-12-01',
               'transmission_process':engine.transmission_process.manifest(),
               'xi':1.0,'separate_transmission_multiplier':False,
-              'oracle_available':False,'historical_q_not_forced_from_future_fit':True}
+              'model_assistance_available':False,'historical_q_not_forced_from_future_fit':True}
     (output/'historical_fit_manifest.json').write_text(json.dumps(metadata,indent=2))
     return metadata
