@@ -9,7 +9,7 @@
   ],
   "lambda0": 0.5,
   "eta": 0.4,
-  "eta_schedule": "inverse_square_root_k_one_based_v1",
+  "eta_schedule": "inverse_square_root_k_one_based",
   "dual_eta_module_hash": "b06101f3fe73c1d01c6999b74ebf1c73aaa692e7adbc7972a6beb6ed63f5cf75",
   "model_assistance_fallback_code_hash": "8885bf86d0e5ca0a56629a2ab889a1175222b89198d228af1e6f06007b1e7adf",
   "model_assistance_planner_code_hash": "f007d84c79373d9e5323cb67af6214d39533a6f45c3dd827a827dfeeda8876b5",
@@ -17,7 +17,7 @@
   "information_policy": "FULLSTATE_TRAIN_MC_PLUS_CURRENT_MODEL_ASSISTANCE_PF_DEPLOY_SIMULATION_ONLY",
   "original_reconstructed_government_cost": 23.380684646545994,
   "q_path_hash": "648ef31e4919dcaddc9a7b3bf25dab10b520df9fbf0606d52182d1eaf311acc1",
-  "config_hash": "307909790d6b20d5e312cdbf7d5c7f230b0793b15a7308c30b216c39304d7a99",
+  "config_hash": "9f19df9f3af35c99dfeacd269ec9b02703607251b3a681e619a89d79d5ab7c18",
   "q_week": 0.2,
   "episodes": [
     50000,

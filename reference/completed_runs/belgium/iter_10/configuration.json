@@ -24,7 +24,7 @@
     "eval_workers": 8
   },
   "main_seed": 2026,
-  "seed_provenance": "First saved evaluation seed minus 90001, the offset in the archived runner",
+  "seed_provenance": "First saved evaluation seed minus 90001, the offset in the runner",
   "source_log": "training.log",
   "health_denominators": [
     19067.41707002706,

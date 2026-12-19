@@ -1,11 +1,11 @@
 PRECHECK REAL BE INPUTS PASS: 61.713590902679336 96 control + 56 common tail; 242 real clinical days to Apr30
 No post-Oct11 actual clinical data used in PF counterfactual deployment.
-DEATH PRIOR: UK original V18, NOT externally validated Belgium.
-V10 historical world SHA256 9ca6c9429d52d86daa2601e242807e55715ac8183578d8a42e6b58ca33b6733c
-V10 INTERNAL GOV GATE PASS (NOT causal validation)
+DEATH PRIOR: UK original, NOT externally validated Belgium.
+Historical world SHA256 9ca6c9429d52d86daa2601e242807e55715ac8183578d8a42e6b58ca33b6733c
+INTERNAL GOV GATE PASS (NOT causal validation)
 TRAINING CONFIG {"episodes": [50000, 47000, 44000, 41000, 38000, 34000, 30000], "ensembles": 3, "fqi": 36, "epochs": 3, "mc_reps": 192, "topk": 64, "eval_reps": 16, "eval_mc": 32, "particles": 5000, "iterations": 20, "workers": 8, "fit_workers": 3, "mc_workers": 8, "eval_workers": 8}
 PARALLEL EXECUTION: TRAIN 8 FIT 3 MC 8 EVAL 8 NO NESTED EVAL-MC POOLS
-V10 EX-POST WORLD ACTIVE; PF does not see future q
+EX-POST WORLD ACTIVE; PF does not see future q
 Oct11 original PF posterior ready, no future labels
 Government simulated health reward denominators (with 56d tail): 19067.41707002706 95036.83333333333
 >>> BE LAGRANGIAN ITERATION 1 LAMBDA 1.6

@@ -17,7 +17,6 @@
       0.6,
       0.7
     ],
-    "runtime_target": "V16 EXPERIMENTAL: iteratively updated Lagrange price, 5 worlds x 3 alphas. Uncalibrated PF and genealogical q; not validated.",
     "pilot_worlds": [
       0,
       1,
@@ -25,8 +24,8 @@
       3,
       4
     ],
-    "protocol": "v16_pure_lagrangian_ddqn_real_comix_tail_5world_3alpha",
-    "q_source": "v12_genealogy_exploratory",
+    "protocol": "pure_lagrangian_ddqn_real_comix_tail_5world_3alpha",
+    "q_source": "genealogy_exploratory",
     "reward_control_days": 96,
     "health_evaluation_days": 152
   },
@@ -42,15 +41,13 @@
     "deployment_particles": 5000,
     "planning_particles": 1024,
     "ess_target_fraction": 0.35,
-    "planning_particles_rationale": "Full-quality V14 experiment: 1024-planning-particle PF, 5000-deployment; calibrate/ablate separately.",
     "guided_q_resample_move": true,
     "rao_blackwell_deaths": true
   },
   "mortality": {
-    "parameter_source": "belief_rl_v13/derived_v13_parameters_and_budget.json",
     "observation_deaths_in_likelihood": false,
     "post_icu_stepdown_modelled": false,
-    "death_timing": "tag current V12 exclusive exits, no change to clinical sojourn durations"
+    "death_timing": "tag exclusive exits, no change to clinical sojourn durations"
   },
   "reward": {
     "gamma": 1.0,
@@ -96,7 +93,7 @@
     "chain_workers": 2,
     "mcmc_mixing_caveat": "Reduce CPF particles only for runtime; must satisfy strict Rhat/ESS and examine traces. No automatic genealogy fallback."
   },
-  "v5": {
+  "vaccination": {
     "vaccine_ve_hospital_given_case": 0.0,
     "vaccine_protection_lag_days": 14
   },
@@ -113,7 +110,7 @@
     "validation": 20261412,
     "death": 20261512
   },
-  "v14_tail": {
+  "tail": {
     "days": 56,
     "tail_policy": "historical_comix_8_9",
     "tail_q_mode": "future_stochastic_common_world_trajectory",
