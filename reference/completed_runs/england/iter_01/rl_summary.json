@@ -33,8 +33,6 @@
   "budget_target": 30.0,
   "realized_budget_violation": 14.205742799580577,
   "normalized_health_loss": 0.3611348821507852,
-  "result_status": "FULLSTATE_TRAIN_MC_CURRENT_MODEL_ASSISTANCE_DEPLOY_SIMULATION_ONLY",
-  "information_policy": "Training and MC see simulated latent state; PF+current-time Model assistance on principal trajectory only: NOT real-data implementable",
   "model_assistance_fallback_days": 13,
   "social_cost_original_units": 34.45201773211048,
   "government_normalized_cost_units": true

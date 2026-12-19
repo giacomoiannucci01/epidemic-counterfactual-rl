@@ -10,23 +10,19 @@
   "lambda": 1.701171352026298,
   "clinical_trajectories_edited": false,
   "simulation_rerun": true,
-  "seed_source": "First saved evaluation seed minus 90001, the offset in the runner",
+  "seed_source": "configuration.json: main_seed and evaluation_seeds",
   "source_outcomes": {
     "deaths_in_period": 10869,
     "icu_patient_days": 61506,
     "social_cost_original_units": 61.52076322874597
   },
   "files_sha256": {
-    "configuration.json": "aac69e3ceed61d83870ba4f8b4c5be97d62fe78ccf4497dd13e77c324a58d609",
-    "dual_trace.csv": "6b740e9cee5cc151fce2d0eb069c255dd9c5bb153df413104ac43d3237e9117e",
-    "dual_trace_global.csv": "d5de35fc645ec934aeafed846870305bf95c90df7671c2e4637dad7d58f7f60b",
+    "configuration.json": "888c88ad31c1c2b62854cbece278bb0402522f9dc90e9a80b8a4ac94d9376ae8",
     "government_actions.csv": "d4acbe9bef6f22aff81f0cd315d8bacb7755d42b62a84375c5f4fc7d8a4c98da",
-    "independent_evaluations.json": "7ea9aa3bd671f4893498cfa6f3eb366d053e38188db5ca25b031664dc04e4136",
     "manuscript_actions.csv": "96a9ab28f46ed26d5e801ffe6a2f2667b5479a6573609d9af708f5c10758401b",
     "manuscript_daily.csv": "8361d1ac0041baf45dac1999cab0d693061621ec95d34592337229617b6cea0d",
     "manuscript_decisions.csv": "1ff80c3e4b1116f4a6c4e716f6c5abb4529848b5fb8e3df3932328118bedb4b6",
-    "simulation_configuration.json": "ef1a64b930d79a1f06b2551ef6e3626781a729ee8ff750e8d6f9e83ba271ce71",
-    "training.log": "bed4b9d6951076ca04ddf24769ca1072af912621010b6f802c696bd00b113e3b"
+    "simulation_configuration.json": "ef1a64b930d79a1f06b2551ef6e3626781a729ee8ff750e8d6f9e83ba271ce71"
   },
   "configuration": "configuration.json",
   "main_seed": 2026,
