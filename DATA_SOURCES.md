@@ -10,7 +10,7 @@ The package contains aggregated country/state surveillance, trimmed to the chann
 | Belgium cases, admissions, ICU occupancy | The supplied Belgian official-data export based on Sciensano. Case deciles are exactly aggregated to reported 0–39, 40–59, 60+; admissions and ICU remain all-age totals. [Sciensano open-data documentation](https://epistat.sciensano.be/covid/). |
 | Belgium deaths | The supplied Sciensano `COVID19BE_MORT.csv`, summed over regions and sexes, with native ages aggregated to 0–44, 45–64, 65+ and a separate unknown-age column. |
 | Contact inputs | Supplied CoMix/POLYMOD contact reconstructions and government contact calendars. |
-| Fixed q scenarios | Previously supplied England world-0 genealogy and Belgian V10 152-day scenario; retrospective model inputs, not measured surveillance. |
+| Transmission trajectories | Saved model-based transmission-intensity trajectories for England and Belgium. |
 | California cases | Supplied CDPH age-specific confirmed cases, aggregated to 0–49, 50–64 and 65+. Source download metadata are retained in `provenance/california/source_downloads.json`. |
 | California hospital/ICU | Supplied CDPH statewide non-ICU and ICU occupancy and HHS admissions. `admissions_reported_previous_day` observes the previous day's modelled admission flow. |
 | California deaths | Supplied CDPH statewide event-date deaths in `deaths.csv`; used to compare outcomes, not assimilated as a particle-filter channel. |

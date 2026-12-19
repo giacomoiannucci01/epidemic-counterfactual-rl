@@ -165,9 +165,7 @@ INITIAL_PRIOR = {'mean_x': [[29302940.23186005,
                         6098.061537961884]],
  'mean_hospital_history': [[116.6810794826936], [199.47628833679056], [408.2337505648998]]}
 
-# Existing V18 clinical fit: 15 Dec 2020--31 Jan 2021, applied on those dates; world 0.
-# Only latent q_g,t enters the infection force. The source's separate
-# weekly transmission multipliers are excluded; these clinical values are not refitted.
+# Clinical fit: 15 Dec 2020--31 Jan 2021.
 LATE_CALIBRATION = {'hospital_weekly_multiplier': [0.8165207684021575,
                                 0.7675629377042172,
                                 0.7691280361645232,
@@ -180,7 +178,7 @@ LATE_CALIBRATION = {'hospital_weekly_multiplier': [0.8165207684021575,
  'icu_exit_multiplier': 0.9742609907001056,
  'pi_mv_multiplier': 0.9999999900000001}
 
-# Existing V5 observation refinements: development 2 Nov--20 Dec 2020; these values are frozen.
+# Observation parameters estimated on 2 Nov--20 Dec 2020.
 OBSERVATION_PARAMETERS = {'provenance': 'Frozen from development-period (2020-11-02 to 2020-12-20) one-step residuals; held-out '
                'period begins 2020-12-21 and was not used to estimate these coefficients.',
  'hospital_log_ar1': {'0_44': {'intercept': 0.007281774211279577,
@@ -219,13 +217,13 @@ OBSERVATION_PARAMETERS = {'provenance': 'Frozen from development-period (2020-11
                                               'approximately 1 and left unchanged. Held-out period not '
                                               'used.'}}
 
-# Frozen original V5 hospital scales from initial 12 Oct--1 Nov calibration residuals.
+# Hospital scales from 12 Oct--1 Nov calibration residuals.
 HOSPITAL_SCALE = [0.7464506678592318, 0.7692974734800687, 1.4641173261431477]
 
-# Frozen original V5 NB case sizes from initial 12 Oct--1 Nov residuals; no runtime re-estimation.
+# NB case sizes from 12 Oct--1 Nov calibration residuals.
 CASE_DISPERSION = [19.789661406089408, 21.985470481671165, 20.117954164616595]
 
-# Frozen original V5 weekday factors from initial 12 Oct--1 Nov residuals.
+# Weekday factors from 12 Oct--1 Nov calibration residuals.
 OBSERVATION_WEEKDAY = [[1.0796764571798048,
   1.1122256203515213,
   1.0632442401264484,

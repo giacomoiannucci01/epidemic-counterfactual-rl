@@ -2,7 +2,7 @@
 
 Trajectories, policies, configurations and available evaluation logs are in `reference/completed_runs/`.
 
-- England 10: interventions, cases, mechanical ventilation and the numerical table. Original V18 configurations and seeds are retained. The existing calibrated mortality export is copied unchanged; it gives 53,968 deaths, 324,538 ICU-days and 24.7139 control-period contact-loss days.
+- England 10: interventions, cases, mechanical ventilation and the numerical table. Experiment configurations and seeds are retained. The existing calibrated mortality export is copied unchanged; it gives 53,968 deaths, 324,538 ICU-days and 24.7139 control-period contact-loss days.
 - Belgium 10: cases by age and the manuscript intervention sequence.
 - California 25: government and RL interventions.
 

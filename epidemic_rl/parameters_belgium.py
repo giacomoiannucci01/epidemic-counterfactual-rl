@@ -3,7 +3,7 @@
 # Original Belgium simulator's fixed daily log-q innovation settings.
 TRANSMISSION_PROCESS = {'common_daily_sd': 0.10, 'age_daily_sd': 0.08}
 
-# Original initial fit: 1--21 Sep 2020, deployed 22 Sep; source V7.
+# Initial fit: 1--21 Sep 2020, applied from 22 Sep.
 INITIAL_MODEL = {'population': [6233349, 3084449, 2204642],
  'contact_matrix': [[9.510386222671904, 2.5046224507055665, 0.7863718719846191],
                     [5.061580155315615, 4.220743728143882, 1.5060557373521124],
@@ -225,12 +225,12 @@ WEEKDAY_FACTORS = [[1.140055503762726, 1.3206366152221103, 1.3459055986923991, 1
  [0.6534665536738673, 0.6647492222132437, 0.740269119798665, 1.0240832532783966, 1.0],
  [0.3741903318676875, 0.41499312711923897, 0.39962585871742273, 0.8964992422654985, 1.0]]
 
-# Original selected Belgian V5 fixed contact component.
+# Household contact matrix.
 HOUSEHOLD_CONTACTS = [[0.7755564467240234, 0.306118762684784, 0.0797839134524376],
  [0.6186340196457895, 0.45307258099167386, 0.20152797007402626],
  [0.22557901787902002, 0.2819517843563083, 0.47650508474761183]]
 
-# Original selected Belgian V5 action-scaled contact component.
+# Non-household contact matrix.
 NONHOUSEHOLD_CONTACTS = [[8.734829775947881, 2.1985036880207827, 0.7065879585321815],
  [4.442946135669826, 3.7676711471522077, 1.3045277672780862],
  [1.9977889129974915, 1.8251259693197923, 1.7470000945751292]]
@@ -272,7 +272,7 @@ FITTED_SCALARS = [{'fit_start': '2020-09-01',
   'fit_end': '2020-09-21',
   'deployed_from': '2020-09-22',
   'observation_days': 21,
-  'calibration': 'original initial UK-V18 Belgium NB2',
+  'calibration': 'initial Belgium NB2 calibration with UK priors',
   'q_initial': 0.080107049533433,
   'hospitalization_scale': 0.9187283237666928,
   'icu_scale': 1.5273540033084527,
