@@ -7,8 +7,8 @@ authors:
     given-names: "Giacomo"
 repository-code: "https://github.com/giacomoiannucci01/epidemic-counterfactual-rl"
 url: "https://github.com/giacomoiannucci01/epidemic-counterfactual-rl"
-version: 0.2.0
-date-released: 2026-12-18
+version: 0.3.12
+date-released: 2026-12-19
 keywords:
   - epidemic modelling
   - particle filtering

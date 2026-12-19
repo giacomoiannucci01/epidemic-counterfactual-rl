@@ -52,14 +52,30 @@ python -m epidemic_rl reproduce-saved --output outputs/paper
 - Log transmission follows the same zero-drift common/centered-age random walk in all three applications, with daily SDs 0.10 and 0.08. Synthetic surveillance is assimilated daily within training, action-selection and evaluation rollouts. Initial rollout states are sampled from the full weighted joint posterior.
 - The action space contains the 64 combinations of `(1.0, 0.7, 0.4, 0.2)`. Research training uses three bootstrapped networks with hidden widths 128, 128 and 64, Double-DQN targets, Huber loss, AdamW and undiscounted returns. Each decision retrains on the current belief.
 - Fixed social budgets are **25.0645**, **61.713590902679336** and **44.34727716242544** contact-loss days, respectively. Daily cost is the fraction of population-weighted contacts removed. Independent evaluations drive the Lagrangian multiplier updates.
-- Fixed parameters are loaded from `epidemic_rl/parameters_*.py` and `data/california/model_parameters.json`. The clinical update applies from 7 December.
+- Fixed parameters are loaded from `epidemic_rl/parameters_*.py`. The clinical update applies from 7 December.
 - Independent RL/government evaluation uses paired initial latent states and common daily random streams. Each arm generates its own epidemic and observations. Reported outcomes are deaths through the study end, ICU patient-days and intervention-period social cost.
 - Reward rescaling is 96 for England/Belgium and 98 for California. Fixed death/ICU-day normalisers are `(72856, 468700)`, `(12324, 95037)` and `(41713, 377985)`, respectively. Government simulations are reported separately; `--health-references DEATHS ICU_DAYS` overrides the fixed pair.
 - Iterations are marked feasible only when their independently evaluated mean cost meets the budget. The summary identifies the feasible iteration with the lowest estimated health loss, or records that none was found.
 
 ## Saved results
 
-Quick figure reproduction uses the saved England iteration 10, Belgium iteration 10 (local iteration 6 after four preceding iterations), and California iteration 25 outputs. Original configurations, seeds and provenance are retained. See [RECOVERED_RESULTS.md](RECOVERED_RESULTS.md) for reproduction commands and source calendars.
+The quick command reads the bundled CSVs in `reference/completed_runs/` and produces five figures:
+
+| Application | Iteration | Figures |
+|---|---:|---|
+| England | 10 | Government/RL interventions; cases by age; mechanical-ventilation occupancy |
+| Belgium | 10 | Cases by age |
+| California | 25 | Government/RL interventions |
+
+Outputs contain CSV data and PNG/PDF figures. Use `--country england`, `--country belgium` or `--country california` to select one application.
+
+England's first-iteration intervention comparison is also available:
+
+```bash
+python -m epidemic_rl reproduce-saved --country england --iteration 1 --output outputs/england/iter_01
+```
+
+All required datasets and fixed parameters are bundled. The commands run after installation without downloading experiment files. The `tools/` directory is optional for both workflows.
 
 ## Model assistance
 

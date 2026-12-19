@@ -2,9 +2,6 @@
   "country": "england",
   "iteration": 10,
   "source_iteration": 10,
-  "source_archive": "V18_ITER01_TO10_ALL_RESULTS.zip",
-  "source_archive_sha256": "42bf72cea045bd299e42f31bea1f036faa62093b72bdcb0b18489b3b3d9c1a68",
-  "source_directory": "outputs/V18_LATE_CALIBRATED_BUDGET30_LAMBDA05_DUAL20_ETA_ANNEALED/alpha_0.50/iter_10/qworld_00",
   "control_start": "2020-10-12",
   "control_end": "2021-01-15",
   "study_end": "2021-03-12",
@@ -31,7 +28,6 @@
     "government_summary.json": "b0fd3f83c939eb7fd4bac1f03deb68af0f7d56121669790a9c8d3cae7835af90",
     "government_tail_daily.csv": "3f69e91348deb4c1ad11eac30ffca6dd9691a02c34ef750ca2cf67c1592de783",
     "manuscript_reference.json": "b9639b4d6fadc708d847b4d180e81879b67be44ff311887208dad0f4e0f1a24e",
-    "mortality_provenance.json": "fe841cf6e1ff400582e04e5a987a9b1da2af0920502f5b20cb80ed862a314ff0",
     "paper_daily.csv": "1f6b845389eb05596c52bd532ef75497b0da68c251753776a8525d1f90d1725a",
     "rl_daily.csv": "9b6b711263c7f337b90277eb45181dd47f7c5649a3f049dc5f893148e4cd2298",
     "rl_decisions.csv": "f08827b353ebda9b57a9603d13a4f7f4bf9c16d2ddd6fdca388d279f4c5cbb60",
@@ -42,8 +38,6 @@
     "government_actions.csv": "fb8ba18eaf6408567a4c091e440accaeb68c868d77dbf827fb589c7676c6bdbd"
   },
   "death_definition": "Simulated deaths within the study dates; excludes post-horizon expected deaths",
-  "mortality_source_file": "england_rl_mortality_calibrated_full_daily.csv",
-  "mortality_source_sha256": "6573a23f0c76b1b00b3301aa7a78e14469e8e53372323354f162b06e6673e47d",
   "reproduction_daily_file": "paper_daily.csv",
   "reproduction_kind": "figures_from_existing_outputs",
   "reproduction_outcomes": {

@@ -44,8 +44,6 @@
   "reproduction_daily_file": "manuscript_daily.csv",
   "reproduction_policy_file": "manuscript_actions.csv",
   "saved_simulation_configuration": "simulation_configuration.json",
-  "training_source_archive": "BE_V13_REAL_PLOT_DATA_20261113_104302.zip",
-  "training_source_directory": "raw/iteration_06",
   "cases_figure_columns": {
     "cases_0_39": "reported_cases_simulated_0_39",
     "cases_40_59": "reported_cases_simulated_40_59",

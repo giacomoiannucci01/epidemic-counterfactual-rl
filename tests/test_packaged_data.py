@@ -12,8 +12,8 @@ from epidemic_rl.engine import ROOT
 
 
 class PackagedDataTests(unittest.TestCase):
-    def test_packaged_inputs_match_provenance_hashes(self):
-        hashes=json.loads((ROOT/'provenance/data_sha256.json').read_text())
+    def test_packaged_inputs_match_checksums(self):
+        hashes=json.loads((Path(__file__).parent/'fixtures/data_checksums.json').read_text())
         for name,expected in hashes.items():
             with self.subTest(file=name):
                 self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),expected)

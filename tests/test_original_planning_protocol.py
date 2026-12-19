@@ -14,7 +14,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from epidemic_rl.engine import Engine, ROOT
+from epidemic_rl.engine import Engine
 from epidemic_rl.fitted_q import Dataset, QNetwork, fit_ddqn
 from epidemic_rl.planning import RunConfig, generate_dataset, select_mc, rank_mc_results
 
@@ -50,12 +50,12 @@ class OriginalPlanningProtocol(unittest.TestCase):
                          D=ds.done,R=ds.rewards,config=cfg.fit_config(),seed=43,members=1,
                          n_actions=64,checkpoint_dir=None,digest=None)
             if country=='england':
-                filename='england_fit_parallel.py.txt';function='_member_fit'
+                function='fit_england_member'
                 context['next_mask']=ds.next_mask;key='_CONTEXT'
             else:
-                filename='belgium_fitted_q.py.txt';function='_fit_one_member'
+                function='fit_belgium_member'
                 context['masks']=ds.next_mask;key='_FIT_CTX'
-            source=ROOT/'provenance/original_kernels'/filename
+            source=Path(__file__).parent/'fixtures/numerical_reference.py'
             tree=ast.parse(source.read_text(encoding='utf-8-sig'))
             node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name==function)
             scope=dict(np=np,torch=torch,nn=nn,DataLoader=DataLoader,TensorDataset=TensorDataset,

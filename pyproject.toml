@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "epidemic-counterfactual-rl"
-version = "0.3.11"
+version = "0.3.12"
 description = "Particle-filtered epidemic counterfactual RL for England, Belgium and California"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -27,8 +27,5 @@ include = ["epidemic_rl*"]
 "share/epidemic-counterfactual-rl/reference/completed_runs/england/iter_10" = ["reference/completed_runs/england/iter_10/*.csv", "reference/completed_runs/england/iter_10/*.json"]
 "share/epidemic-counterfactual-rl/reference/completed_runs/belgium/iter_10" = ["reference/completed_runs/belgium/iter_10/*.csv", "reference/completed_runs/belgium/iter_10/*.json", "reference/completed_runs/belgium/iter_10/*.log"]
 "share/epidemic-counterfactual-rl/reference/completed_runs/california/iter_25" = ["reference/completed_runs/california/iter_25/*.csv", "reference/completed_runs/california/iter_25/*.json"]
-"share/epidemic-counterfactual-rl/provenance" = ["provenance/*.json"]
-"share/epidemic-counterfactual-rl/provenance/california" = ["provenance/california/*.json"]
-"share/epidemic-counterfactual-rl/provenance/original_kernels" = ["provenance/original_kernels/*.txt"]
-"share/epidemic-counterfactual-rl" = ["CITATION.cff", "CITATION.bib", "DATA_SOURCES.md", "RECOVERED_RESULTS.md", "NOTICE"]
+"share/epidemic-counterfactual-rl" = ["CITATION.cff", "CITATION.bib", "DATA_SOURCES.md", "NOTICE"]
 

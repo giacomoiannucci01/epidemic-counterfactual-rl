@@ -12,8 +12,8 @@ def build(output):
     root = Path(__file__).resolve().parents[1]
     names = subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard'],
                                      cwd=root,text=True).splitlines()
-    allowed = {'data','epidemic_rl','tests','reference','provenance'}
-    top = {'README.md','RECOVERED_RESULTS.md','DATA_SOURCES.md','NOTICE','LICENSE',
+    allowed = {'data','epidemic_rl','tests','reference'}
+    top = {'README.md','DATA_SOURCES.md','NOTICE','LICENSE',
            'CITATION.cff','CITATION.bib','pyproject.toml','requirements.txt'}
     files = {}
     replacements = [('https://github.com/giacomoiannucci01/epidemic-counterfactual-rl',
@@ -62,7 +62,7 @@ def build(output):
             manifest['files_sha256'] = {key:hashlib.sha256(files[parent+'/'+key]).hexdigest()
                                         for key in manifest['files_sha256']}
             files[name] = (json.dumps(manifest,indent=2)+'\n').encode()
-    hash_path = 'provenance/data_sha256.json'
+    hash_path = 'tests/fixtures/data_checksums.json'
     original_hashes = json.loads(files[hash_path])
     files[hash_path] = (json.dumps({name:hashlib.sha256(files[name]).hexdigest()
                                   for name in original_hashes if name in files},indent=2)+'\n').encode()
@@ -75,7 +75,7 @@ def build(output):
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as archive:
         for name,data in files.items():archive.writestr('counterfactual-rl-review/'+name,data)
     print(output)
-    print(f'{len(files)} files; anonymous source, inputs and recovered runs; MIT terms retained.')
+    print(f'{len(files)} files; anonymous source, inputs and saved runs; MIT terms retained.')
     return output
 
 

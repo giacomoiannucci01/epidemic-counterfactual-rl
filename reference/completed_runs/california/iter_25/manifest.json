@@ -2,8 +2,6 @@
   "country": "california",
   "iteration": 25,
   "source_iteration": 25,
-  "source_archive": "california_v4_iter25_summary.zip",
-  "source_archive_sha256": "628de5a1a895fd6cf25c302ef8eddaed879eb343e92aac12d21677526457bc3a",
   "control_start": "2020-10-12",
   "control_end": "2021-01-17",
   "study_end": "2021-02-28",

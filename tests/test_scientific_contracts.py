@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from epidemic_rl.engine import Engine, Cloud, START, ROOT, weighted_summary, systematic_resample
+from epidemic_rl.engine import Engine, Cloud, START, weighted_summary, systematic_resample
 
 
 class ScientificContracts(unittest.TestCase):
@@ -80,9 +80,9 @@ class ScientificContracts(unittest.TestCase):
     def test_model_transition_matches_original_kernel_exactly(self):
         # Compare all compartments/flows against the supplied original model
         # using identical transition RNG state (including preceding q draws).
-        source=ROOT/'provenance/original_kernels/england_core.py.txt'
+        source=Path(__file__).parent/'fixtures/numerical_reference.py'
         tree=ast.parse(source.read_text(encoding='utf-8-sig'))
-        node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='_advance_controlled')
+        node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='epidemic_transition')
         scope={'np':np,**dict(zip(['S','E1','E2','I1','I2','H','U','R'],range(8)))}
         exec(compile(ast.Module(body=[node],type_ignores=[]),str(source),'exec'),scope)
         e=Engine('england');original=e.initial_belief(16,2026);test=original.copy()
@@ -95,7 +95,7 @@ class ScientificContracts(unittest.TestCase):
         # The archived reference accepts an extra factor; use its neutral value
         # solely for this comparison. The runtime model has no such parameter.
         reference=SimpleNamespace(**m.__dict__,transmission_scale=1.)
-        expected,_,_=scope['_advance_controlled'](original.x,q,reference,r1,1.,C)
+        expected,_,_=scope['epidemic_transition'](original.x,q,reference,r1,1.,C)
         e.predict(test,action,START,r2)
         np.testing.assert_array_equal(expected,test.x)
 
