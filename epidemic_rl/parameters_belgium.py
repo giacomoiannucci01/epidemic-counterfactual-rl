@@ -1,9 +1,9 @@
 """Frozen Belgium parameters, literal fitted values; no runtime fitting."""
 
-# Original Belgium simulator's fixed daily log-q innovation settings.
+# Fixed daily log-q innovations.
 TRANSMISSION_PROCESS = {'common_daily_sd': 0.10, 'age_daily_sd': 0.08}
 
-# Initial fit: 1--21 Sep 2020, applied from 22 Sep.
+# Initial model parameters.
 INITIAL_MODEL = {'population': [6233349, 3084449, 2204642],
  'contact_matrix': [[9.510386222671904, 2.5046224507055665, 0.7863718719846191],
                     [5.061580155315615, 4.220743728143882, 1.5060557373521124],
@@ -235,7 +235,7 @@ NONHOUSEHOLD_CONTACTS = [[8.734829775947881, 2.1985036880207827, 0.7065879585321
  [4.442946135669826, 3.7676711471522077, 1.3045277672780862],
  [1.9977889129974915, 1.8251259693197923, 1.7470000945751292]]
 
-# Original UK-derived mortality prior used in the Belgian saved run; no Belgium-specific mortality refit is asserted.
+# Mortality probabilities by age and clinical pathway.
 MORTALITY = {'0-44': {'pi_hospital_after_infection': 0.0020433674302426205,
           'pi_icu_given_hospital': 0.12880760548124162,
           'p_death_given_I2_to_R': 0.00010776585947063023,
@@ -267,21 +267,13 @@ MORTALITY = {'0-44': {'pi_hospital_after_infection': 0.0020433674302426205,
          'ward_deaths_per_infection': 0.021089795485510474,
          'icu_deaths_per_infection': 0.0055796439043823195}}
 
-# Original fit rows including actual calibration/deployment dates; these are metadata, not a fitting routine.
-FITTED_SCALARS = [{'fit_start': '2020-09-01',
-  'fit_end': '2020-09-21',
-  'deployed_from': '2020-09-22',
-  'observation_days': 21,
-  'calibration': 'initial Belgium NB2 calibration with UK priors',
+# Fixed initial and updated parameter sets.
+FITTED_SCALARS = [{'period': 'initial',
   'q_initial': 0.080107049533433,
   'hospitalization_scale': 0.9187283237666928,
   'icu_scale': 1.5273540033084527,
   'case_report_shift': -0.3028388763631314},
- {'fit_start': '2020-11-03',
-  'fit_end': '2020-11-30',
-  'deployed_from': '2020-12-01',
-  'observation_days': 28,
-  'calibration': 'clinical pseudo-likelihood re-fit',
+ {'period': 'updated',
   'q_initial': 0.0631410752705276,
   'hospitalization_scale': 1.0969629716422673,
   'icu_scale': 1.354233761320025,

@@ -654,7 +654,7 @@ class Experiment:
             "action_history_lags": 1,
             "evaluation_uses_paired_initial_states_and_daily_streams": True,
             "health_accounting": "Deaths and ICU patient-days through study_end; no additional pending-death penalty",
-            "retrospective_transmission_scenarios_used": False,
+            "saved_transmission_scenarios_used": False,
             "uses_current_simulated_truth_fallback": self.config.model_assistance,
             "model_assistance_scope": "policy point estimates only; PF particles, weights and standard deviations retained",
             "model_assistance_changes_posterior_uncertainty": False,

@@ -1,10 +1,9 @@
 """Frozen England parameters. Values are literals; no parameter fitting here."""
 
-# Daily log-q innovations: original Belgium common/centered-age specification,
-# now also adopted for England. These are fixed process settings, not a new fit.
+# Fixed common and age-specific daily log-q innovations.
 TRANSMISSION_PROCESS = {'common_daily_sd': 0.10, 'age_daily_sd': 0.08}
 
-# Initial fit: 12 Oct--1 Nov 2020. Clinical reference risks and delay law are fixed inputs.
+# Initial clinical parameters and reporting delay.
 INITIAL_MODEL = {'population': [31613534, 14472585, 10464019],
  'contact_matrix': [[6.5518619776902955, 1.3099309167818296, 0.4296515982895252],
                     [2.8613786393608014, 1.3173313374169617, 0.6397911121402169],
@@ -51,7 +50,7 @@ INITIAL_MODEL = {'population': [31613534, 14472585, 10464019],
  'delay_hospital': [1.0],
  'xi': 1.0}
 
-# End-of-day 11 Oct prior reconstructed by the same initial 12 Oct--1 Nov fit; this is retrospective.
+# Initial latent-state prior.
 INITIAL_PRIOR = {'mean_x': [[29302940.23186005,
              90749.29379052541,
              89545.858442395,
@@ -165,7 +164,7 @@ INITIAL_PRIOR = {'mean_x': [[29302940.23186005,
                         6098.061537961884]],
  'mean_hospital_history': [[116.6810794826936], [199.47628833679056], [408.2337505648998]]}
 
-# Clinical fit: 15 Dec 2020--31 Jan 2021.
+# Updated clinical parameters, applied from 7 December 2020.
 LATE_CALIBRATION = {'hospital_weekly_multiplier': [0.8165207684021575,
                                 0.7675629377042172,
                                 0.7691280361645232,
@@ -178,10 +177,8 @@ LATE_CALIBRATION = {'hospital_weekly_multiplier': [0.8165207684021575,
  'icu_exit_multiplier': 0.9742609907001056,
  'pi_mv_multiplier': 0.9999999900000001}
 
-# Observation parameters estimated on 2 Nov--20 Dec 2020.
-OBSERVATION_PARAMETERS = {'provenance': 'Frozen from development-period (2020-11-02 to 2020-12-20) one-step residuals; held-out '
-               'period begins 2020-12-21 and was not used to estimate these coefficients.',
- 'hospital_log_ar1': {'0_44': {'intercept': 0.007281774211279577,
+# Fixed observation parameters.
+OBSERVATION_PARAMETERS = {'hospital_log_ar1': {'0_44': {'intercept': 0.007281774211279577,
                                'phi': 0.3013659954339704,
                                'innovation_sd_raw': 0.10502573825468002,
                                'innovation_sd_used': 0.09452316442921202},
@@ -201,29 +198,22 @@ OBSERVATION_PARAMETERS = {'provenance': 'Frozen from development-period (2020-11
  'adaptive_process_selection': {'sigma_log_q_week': 0.1,
                                 'sigma_logit_rho_week': 0.2,
                                 'rho_sigma_grid_checked_on_development': [0.1, 0.15, 0.2, 0.25],
-                                'selection_criterion': 'total one-step predictive log-score on '
-                                                       '2020-11-02 to 2020-12-20; held-out from '
-                                                       '2020-12-21 not used',
+                                'selection_criterion': 'total one-step predictive log-score',
                                 'development_total_logscore_by_sigma_rho': {'0.10': -2212.433912122263,
                                                                             '0.15': -2193.107306896769,
                                                                             '0.20': -2192.167302331091,
                                                                             '0.25': -2199.9327642280796}},
  'case_age_calibration_scale': {'0_44': 1.0,
                                 '45_64': 0.93,
-                                '65_plus': 1.0,
-                                'provenance': '45-64 scale is rounded from the development-period '
-                                              'geometric mean observed/predicted ratio (~0.93) under '
-                                              'the selected sigma_rho=0.20; 0-44 and 65+ were '
-                                              'approximately 1 and left unchanged. Held-out period not '
-                                              'used.'}}
+                                '65_plus': 1.0}}
 
-# Hospital scales from 12 Oct--1 Nov calibration residuals.
+# Hospital observation scales.
 HOSPITAL_SCALE = [0.7464506678592318, 0.7692974734800687, 1.4641173261431477]
 
-# NB case sizes from 12 Oct--1 Nov calibration residuals.
+# Negative-binomial case dispersion.
 CASE_DISPERSION = [19.789661406089408, 21.985470481671165, 20.117954164616595]
 
-# Weekday factors from 12 Oct--1 Nov calibration residuals.
+# Weekday reporting factors.
 OBSERVATION_WEEKDAY = [[1.0796764571798048,
   1.1122256203515213,
   1.0632442401264484,

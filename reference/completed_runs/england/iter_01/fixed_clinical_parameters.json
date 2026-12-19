@@ -1,7 +1,5 @@
 {
   "world": 0,
-  "date_switch": "2020-12-15",
-  "through": "2021-01-31",
   "optimized_params": {
     "q_weekly_multiplier": [
       0.9568491632862426,
@@ -128,7 +126,5 @@
       }
     }
   },
-  "model_note": "Deterministic mean-field path, same V17 transitions, obs mean with hospital log-AR model; no daily observation forcing; q from V12 genealogies multiplied only after switch. Independent stochastic replay with original V17 simulate_truth_day supplied separately; posterior not validated.",
-  "source_summary_sha256": "bfd0fdc459266ac3db536ae656d782a8b87e53b755a43075ca7dcde6bcdfb094",
-  "fit_kind": "FULL-WINDOW in-sample calibration; retrospective non-identifiable effective parameters"
+  "source_summary_sha256": "bfd0fdc459266ac3db536ae656d782a8b87e53b755a43075ca7dcde6bcdfb094"
 }

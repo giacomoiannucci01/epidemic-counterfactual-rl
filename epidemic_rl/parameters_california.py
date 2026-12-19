@@ -1,4 +1,4 @@
-"""California model inputs; numerical source metadata are bundled with the data."""
+"""Fixed initial and updated California model parameters."""
 from datetime import date
 
 import numpy as np
