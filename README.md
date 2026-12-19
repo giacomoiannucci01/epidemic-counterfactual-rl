@@ -89,4 +89,4 @@ When filtering deviates substantially or its likelihood update fails, model assi
 - `iter_XX/decision_YY/`: fitted networks, training checkpoints, Monte Carlo rankings and execution timings.
 - `iter_XX/independent_evaluations.json` and `paired_policy_comparison.json`: independent paired policy outcomes and Monte Carlo uncertainty.
 
-Inputs and their source attribution are documented in [DATA_SOURCES.md](DATA_SOURCES.md). Cite [CITATION.cff](CITATION.cff) and record the commit used for an experiment.
+Parameter estimation and initialisation are described in [PARAMETERS.md](PARAMETERS.md). Inputs and their source attribution are documented in [DATA_SOURCES.md](DATA_SOURCES.md). Cite [CITATION.cff](CITATION.cff) and record the commit used for an experiment.

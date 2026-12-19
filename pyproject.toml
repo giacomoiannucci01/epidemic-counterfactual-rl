@@ -27,5 +27,5 @@ include = ["epidemic_rl*"]
 "share/epidemic-counterfactual-rl/reference/completed_runs/england/iter_10" = ["reference/completed_runs/england/iter_10/*.csv", "reference/completed_runs/england/iter_10/*.json"]
 "share/epidemic-counterfactual-rl/reference/completed_runs/belgium/iter_10" = ["reference/completed_runs/belgium/iter_10/*.csv", "reference/completed_runs/belgium/iter_10/*.json", "reference/completed_runs/belgium/iter_10/*.log"]
 "share/epidemic-counterfactual-rl/reference/completed_runs/california/iter_25" = ["reference/completed_runs/california/iter_25/*.csv", "reference/completed_runs/california/iter_25/*.json"]
-"share/epidemic-counterfactual-rl" = ["CITATION.cff", "CITATION.bib", "DATA_SOURCES.md", "NOTICE"]
+"share/epidemic-counterfactual-rl" = ["CITATION.cff", "CITATION.bib", "DATA_SOURCES.md", "PARAMETERS.md", "NOTICE"]
 

@@ -13,7 +13,7 @@ def build(output):
     names = subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard'],
                                      cwd=root,text=True).splitlines()
     allowed = {'data','epidemic_rl','tests','reference'}
-    top = {'README.md','DATA_SOURCES.md','NOTICE','LICENSE',
+    top = {'README.md','DATA_SOURCES.md','PARAMETERS.md','NOTICE','LICENSE',
            'CITATION.cff','CITATION.bib','pyproject.toml','requirements.txt'}
     files = {}
     replacements = [('https://github.com/giacomoiannucci01/epidemic-counterfactual-rl',
