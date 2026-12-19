@@ -14,15 +14,19 @@ def verify(folder):
     calendar=summary['calendar']
     california=summary['country']=='california'
     end='2021-02-28' if california else '2021-03-12'
-    tail_days=42 if california else 54
+    tail_days=42 if california else 56
     study_days=140 if california else 152
-    control_days=98
-    last_duration=14
-    control_end='2021-01-17'
-    tail_start='2021-01-18'
+    control_days=98 if california else 96
+    last_duration=14 if california else 12
+    control_end='2021-01-17' if california else '2021-01-15'
+    tail_start='2021-01-18' if california else '2021-01-16'
     assert calendar=={'control_start':'2020-10-12','control_end':control_end,
                       'control_days':control_days,'decision_lengths':[14]*6+[last_duration],'tail_start':tail_start,
                       'tail_days':tail_days,'study_end':end,'study_days':study_days}
+    settings=json.loads((folder/'experiment_configuration.json').read_text())
+    assert settings['calendar']==calendar
+    assert settings['config']==config
+    assert settings['reward_scale']==summary['reward_scale']==float(control_days)
     assert summary['per_decision_fits']==7*config['outer_iterations']
     assert summary['state_feature_count']==41
     assert summary['feature_statistics']==['posterior_mean','posterior_standard_deviation']

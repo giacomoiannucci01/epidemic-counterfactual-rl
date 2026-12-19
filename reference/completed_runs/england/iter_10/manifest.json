@@ -68,7 +68,7 @@
     "fixed_clinical_parameters.json"
   ],
   "reproducibility_notes": [
-    "Original intervention period ends 15 January (96 days); the manuscript describes 17 January (98 days). Saved actions are not extended.",
+    "Control: 12 October 2020 to 15 January 2021 (six 14-day decisions and one 12-day decision); government interventions: 16 January to 12 March 2021 (56 days); reward scale: 96.",
     "The archived training used 23 full-state features and its own health and cost normalisation. Figure regeneration does not retrain the current 41-feature belief controller.",
     "The manuscript government ICU reference and budget are quoted references, distinct from the original run government_reference.json."
   ]

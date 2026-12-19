@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from epidemic_rl.engine import Engine, Cloud, START, ROOT, CONTROL_DAYS, weighted_summary, systematic_resample
+from epidemic_rl.engine import Engine, Cloud, START, ROOT, weighted_summary, systematic_resample
 
 
 class ScientificContracts(unittest.TestCase):
@@ -14,7 +14,7 @@ class ScientificContracts(unittest.TestCase):
         from epidemic_rl.planning import health_reward, dual_update
         a=health_reward(2,3,5,1,(100,200),30,.5)
         b=health_reward(2,3,5,2,(100,200),30,.5)
-        self.assertAlmostEqual(b-a,-98*5/30)
+        self.assertAlmostEqual(b-a,-96*5/30)
         self.assertEqual(dual_update(.5,30,30,.4,1),(.5,.4))
 
     def test_systematic_resampling_mass_and_reproducibility(self):
@@ -35,7 +35,7 @@ class ScientificContracts(unittest.TestCase):
         for country in ['england','belgium','california']:
             with self.subTest(country=country):
                 e=Engine(country);b=e.initial_belief(24,2026)
-                names=e.feature_names();f=e.features(b,[np.array([.2,.4,.7])],CONTROL_DAYS,0)
+                names=e.feature_names();f=e.features(b,[np.array([.2,.4,.7])],e.control_days,0)
                 self.assertEqual(len(names),41);self.assertEqual(len(f),41)
                 for age in e.ages:
                     for state in ['S','E','I','H','U','q']:
@@ -61,7 +61,7 @@ class ScientificContracts(unittest.TestCase):
             t=e.sample_truth(b,np.random.default_rng(3))
             b.logq[:]=np.log(1e-7)+np.linspace(-.5,.5,b.n)[:,None]
             before=b.copy();median,sd=e.state_statistics(b)
-            features=e.features(b,[],CONTROL_DAYS,0)
+            features=e.features(b,[],e.control_days,0)
             corrected,triggers=e.assist_filter(b,t,phase='planning')
             self.assertTrue(triggers)
             for (name,a),(_,old) in zip(corrected.particle_arrays(),before.particle_arrays()):
@@ -71,7 +71,7 @@ class ScientificContracts(unittest.TestCase):
             np.testing.assert_array_equal(e.policy_statistics(corrected)[0],e.state_matrix(t)[0])
             np.testing.assert_array_equal(e.policy_statistics(corrected)[1],sd)
             self.assertTrue(np.any(sd>0))
-            after=e.features(corrected,[],CONTROL_DAYS,0)
+            after=e.features(corrected,[],e.control_days,0)
             sd_indices=[i for i,name in enumerate(e.feature_names()) if name.endswith('_std')]
             np.testing.assert_array_equal(after[sd_indices],features[sd_indices])
             np.testing.assert_array_equal(after[36:],features[36:])

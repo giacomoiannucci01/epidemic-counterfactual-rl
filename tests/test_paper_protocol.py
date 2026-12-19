@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from epidemic_rl.engine import Engine, START, CONTROL_DAYS, study_calendar
+from epidemic_rl.engine import Engine, START, study_calendar
 from epidemic_rl.planning import RunConfig, Simulation, dual_update
 
 

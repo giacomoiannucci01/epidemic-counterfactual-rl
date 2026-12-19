@@ -35,11 +35,11 @@ COMPARTMENTS = ("S", "E1", "E2", "I1", "I2", "H", "U", "R")
 S, E1, E2, I1, I2, H, U, R = range(8)
 START, END = date(2020, 10, 12), date(2021, 3, 12)
 DECISION_LENGTHS_BY_COUNTRY = {
-    "england": (14, 14, 14, 14, 14, 14, 14),
-    "belgium": (14, 14, 14, 14, 14, 14, 14),
+    "england": (14, 14, 14, 14, 14, 14, 12),
+    "belgium": (14, 14, 14, 14, 14, 14, 12),
     "california": (14, 14, 14, 14, 14, 14, 14),
 }
-REWARD_SCALES = {"england": 98., "belgium": 98., "california": 98.}
+REWARD_SCALES = {"england": 96., "belgium": 96., "california": 98.}
 DECISION_LENGTHS = DECISION_LENGTHS_BY_COUNTRY["england"]
 CONTROL_DAYS = sum(DECISION_LENGTHS)
 CONTROL_END = START + timedelta(days=CONTROL_DAYS-1)

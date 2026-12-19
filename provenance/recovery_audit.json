@@ -2,8 +2,8 @@
   "calendar": {
     "england": {
       "control_start": "2020-10-12",
-      "control_end": "2021-01-17",
-      "control_days": 98,
+      "control_end": "2021-01-15",
+      "control_days": 96,
       "decision_lengths": [
         14,
         14,
@@ -11,17 +11,17 @@
         14,
         14,
         14,
-        14
+        12
       ],
-      "tail_start": "2021-01-18",
-      "tail_days": 54,
+      "tail_start": "2021-01-16",
+      "tail_days": 56,
       "study_end": "2021-03-12",
       "study_days": 152
     },
     "belgium": {
       "control_start": "2020-10-12",
-      "control_end": "2021-01-17",
-      "control_days": 98,
+      "control_end": "2021-01-15",
+      "control_days": 96,
       "decision_lengths": [
         14,
         14,
@@ -29,10 +29,10 @@
         14,
         14,
         14,
-        14
+        12
       ],
-      "tail_start": "2021-01-18",
-      "tail_days": 54,
+      "tail_start": "2021-01-16",
+      "tail_days": 56,
       "study_end": "2021-03-12",
       "study_days": 152
     },
@@ -56,8 +56,8 @@
     }
   },
   "reward_scales": {
-    "england": 98.0,
-    "belgium": 98.0,
+    "england": 96.0,
+    "belgium": 96.0,
     "california": 98.0
   },
   "england_clinical_parameters": {

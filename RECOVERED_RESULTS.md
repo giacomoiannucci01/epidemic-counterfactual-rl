@@ -14,6 +14,8 @@ python -m epidemic_rl reproduce-saved --output outputs/paper
 
 Use `--country england`, `--country belgium` or `--country california` to regenerate one application's figures. PNG/PDF files use the manuscript filenames. CSV files contain the plotted values, and `reproduction.json` identifies the source files and operation.
 
-The saved England and Belgium control periods end on 15 January (96 days); the current experiment and manuscript specify 17 January (98 days). Saved interventions are not extended. Original England training used 23 full-state features and different training normalisers; regenerating its figures does not rerun or validate the current 41-feature belief controller. The numerical report distinguishes the manuscript government references from the archived training normalisers.
+England and Belgium use 96 control days through 15 January, followed by 56 government-intervention days through 12 March. California uses 98 control days through 17 January, followed by 42 government-intervention days through 28 February. The original configurations and provenance record the decision intervals and reward scales.
+
+Original England training used 23 full-state features and different training normalisers; regenerating its figures does not rerun or validate the current 41-feature belief controller. The numerical report distinguishes the manuscript government references from the archived training normalisers.
 
 The requested new calibration-window outputs have not been recovered. Existing parameter values are preserved; their source dates and the current application date are recorded in `provenance/recovery_audit.json`. No calibration or budget estimation is performed.

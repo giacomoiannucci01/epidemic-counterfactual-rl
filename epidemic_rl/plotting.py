@@ -125,7 +125,8 @@ def actions_figure(country, rl, government, output, *, control_end, run_label=No
 
 def policy_figures(country, rl, government, output, summary, run_label=None):
     """Actions and budget evolution through this run's recorded control end."""
-    control_end=summary.get('calendar',{}).get('control_end','2021-01-15')
+    from .engine import study_calendar
+    control_end=summary.get('calendar',study_calendar(country))['control_end']
     actions_figure(country,rl,government,output,control_end=control_end,run_label=run_label)
     r=rl.loc[rl.date.le(control_end)].copy()
     g=government.loc[government.date.le(control_end)].copy()

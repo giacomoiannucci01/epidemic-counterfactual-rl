@@ -22,7 +22,7 @@ from .parallel import (atomic_pickle, digest_arrays, guard_checkpoint, ordered_m
 
 ACTIONS = np.asarray(list(product((1., .7, .4, .2), repeat=3)))
 ORIGINAL_EPISODES = (50000, 47000, 44000, 41000, 38000, 34000, 30000)
-PROTOCOL = "fqi_pf_mean_sd_41_98_days_v7"
+PROTOCOL = "fqi_pf_mean_sd_41_country_calendars_v8"
 
 
 @dataclass
@@ -120,7 +120,7 @@ def scientific_config(config):
     return values
 
 
-def health_reward(deaths, icu, social, lam, references, budget, alpha, reward_scale=98.):
+def health_reward(deaths, icu, social, lam, references, budget, alpha, reward_scale=96.):
     return -reward_scale*(alpha*deaths/references[0] + (1-alpha)*icu/references[1] + lam*social/budget)
 
 
@@ -419,6 +419,11 @@ class Experiment:
         self.digest = digest_arrays(arrays, {"config": scientific_config(config), "country": country,
             "code": self.code_digest, "inputs": self.input_digest})
         guard_checkpoint(self.output, self.digest)
+        (self.output/'experiment_configuration.json').write_text(json.dumps({
+            "country":country,"protocol":PROTOCOL,"config":asdict(config),
+            "calendar":study_calendar(country),"reward_scale":self.engine.reward_scale,
+            "social_budget":self.engine.budget,"code_sha256":self.code_digest,
+            "inputs_sha256":self.input_digest},indent=2)+'\n')
 
     def remaining_trace(self):
         limit = self.config.planning_trace_limit

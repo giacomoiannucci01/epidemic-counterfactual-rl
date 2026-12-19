@@ -11,8 +11,8 @@ from epidemic_rl.planning import Experiment, RunConfig, Simulation, health_rewar
 
 
 class RecoveredRuns(unittest.TestCase):
-    def test_reward_scale_is_separate_from_country_calendar(self):
-        for country,scale in [('england',98.),('belgium',98.),('california',98.)]:
+    def test_original_country_reward_scales(self):
+        for country,scale in [('england',96.),('belgium',96.),('california',98.)]:
             engine = Engine(country)
             expected = -scale*(.5*2/100+.5*3/200+.8*5/engine.budget)
             actual = health_reward(2,3,5,.8,(100,200),engine.budget,.5,reward_scale=engine.reward_scale)
