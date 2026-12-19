@@ -14,4 +14,10 @@ python -m epidemic_rl reproduce-saved --output outputs/paper
 
 Use `--country england`, `--country belgium` or `--country california` to regenerate one application's figures. PNG/PDF files use the manuscript filenames. CSV files contain the plotted values.
 
+England's first-iteration intervention figure:
+
+```bash
+python -m epidemic_rl reproduce-saved --country england --iteration 1 --output outputs/england/iter_01
+```
+
 England and Belgium use 96 control days through 15 January, followed by 56 government-intervention days through 12 March. California uses 98 control days through 17 January, followed by 42 government-intervention days through 28 February. The original configurations and provenance record the decision intervals and reward scales.

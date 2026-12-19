@@ -44,8 +44,9 @@ class FigureReproduction(unittest.TestCase):
                 folder.mkdir()
                 (folder/'reproduction.json').write_text('{}\n')
                 if country=='england':
-                    for extension in ('png','pdf'):
-                        (folder/f'england_iter10_actions_corrected.{extension}').write_bytes(b'obsolete')
+                    for stem in ('england_iter10_actions_corrected','actions_saved_policy','actions_government_vs_rl'):
+                        for extension in ('png','pdf'):
+                            (folder/f'{stem}.{extension}').write_bytes(b'obsolete')
                 self.assertEqual(reproduce(country,folder),folder)
                 self.assertEqual({p.suffix for p in folder.iterdir()},{'.csv','.png','.pdf'})
                 self.assertEqual({p.stem for p in folder.glob('*.png')},set(names))
@@ -91,6 +92,25 @@ class FigureReproduction(unittest.TestCase):
         after = {p:hashlib.sha256(p.read_bytes()).hexdigest() for p in before}
         self.assertEqual(before,after)
 
+    def test_england_first_iteration_uses_the_same_government_calendar(self):
+        with tempfile.TemporaryDirectory() as output, patch.object(Engine,'__init__',side_effect=AssertionError('Simulation invoked')):
+            folder=Path(output)
+            for stem in ('england_iter01_actions_corrected','actions_saved_policy','actions_government_vs_rl'):
+                for extension in ('png','pdf'):
+                    (folder/f'{stem}.{extension}').write_bytes(b'obsolete')
+            (folder/'saved_analysis_manifest.json').write_text('{}\n')
+            reproduce('england',folder,1)
+            self.assertEqual({p.name for p in folder.iterdir()},
+                             {'england_iter01_actions.png','england_iter01_actions.pdf','actions_figure_data.csv'})
+            plotted=pd.read_csv(folder/'actions_figure_data.csv')
+            self.assertEqual(len(plotted),96)
+            daily,_,_=load_run('england',1)
+            government=pd.read_csv(ROOT/'data/england/government_actions.csv').query("date <= '2021-01-15'")
+            for age in ('0_44','45_64','65_plus'):
+                np.testing.assert_array_equal(plotted['a_'+age+'_historical'],government['a_'+age])
+                np.testing.assert_array_equal(plotted['a_'+age+'_rl'],daily.loc[daily.date.le('2021-01-15'),'a_'+age])
+            np.testing.assert_array_equal(plotted.iloc[0][['a_0_44_historical','a_45_64_historical','a_65_plus_historical']].to_numpy(float),[.878,.927,.868])
+
     def test_source_checksum_failure_prevents_reproduction(self):
         _,manifest,directory = load_run('england')
         modified = dict(manifest)
@@ -103,7 +123,7 @@ class FigureReproduction(unittest.TestCase):
                 load_run('england')
 
     def test_unsupported_iterations_are_not_relabelled(self):
-        for iteration in (1,9,11):
+        for iteration in (0,9,11):
             with self.assertRaises(FileNotFoundError):
                 load_run('england',iteration)
 

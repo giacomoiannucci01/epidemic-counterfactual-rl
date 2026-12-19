@@ -40,11 +40,12 @@
   "reference/completed_runs/england/iter_01/configuration.json": "307909790d6b20d5e312cdbf7d5c7f230b0793b15a7308c30b216c39304d7a99",
   "reference/completed_runs/england/iter_01/dual_trace.csv": "05283025e6e01955b8520e22546946bf5b2858f782549bc6ea2beb3dee9a7e93",
   "reference/completed_runs/england/iter_01/fixed_clinical_parameters.json": "6a6c8984b0ccee5778e792b290e181c347f15b1d6cef2ca4ffc155e2bdc8d729",
+  "reference/completed_runs/england/iter_01/government_actions.csv": "fb8ba18eaf6408567a4c091e440accaeb68c868d77dbf827fb589c7676c6bdbd",
   "reference/completed_runs/england/iter_01/government_daily.csv": "7eb5e8adecb47c316003a626e90b289fcd8472df47cb06cbfa283b2ffbf331c4",
   "reference/completed_runs/england/iter_01/government_reference.json": "b0dcc27b0b870b58b6dd151746b3ae538cdb593da3a7c2373348eb22ce4c68f5",
   "reference/completed_runs/england/iter_01/government_summary.json": "b0fd3f83c939eb7fd4bac1f03deb68af0f7d56121669790a9c8d3cae7835af90",
   "reference/completed_runs/england/iter_01/government_tail_daily.csv": "3f69e91348deb4c1ad11eac30ffca6dd9691a02c34ef750ca2cf67c1592de783",
-  "reference/completed_runs/england/iter_01/manifest.json": "fe8aeed1a3cee0e54c81ce6873232197bf09d9eef0e12a8721c6028c405fd4b2",
+  "reference/completed_runs/england/iter_01/manifest.json": "8aa6c487b68ee44a388d8f4e501188b5347cac7d1a2ef01ffbc7a3e81ff7dc84",
   "reference/completed_runs/england/iter_01/rl_daily.csv": "de27a4ee6f901e1a6a6879bc58efd98b9db6b870a84e1260ce8929df96ff8a67",
   "reference/completed_runs/england/iter_01/rl_decisions.csv": "9723ecd0af64093929ab790909bf14e9b240a62174a849ef6b9db6f5d05cdb4b",
   "reference/completed_runs/england/iter_01/rl_summary.json": "83340f622f61313d51939c5911cd667c3c7da26a1972079aadbef6c6fcffedaa",
@@ -69,5 +70,5 @@
   "reference/completed_runs/england/iter_10/rl_tail_daily.csv": "1f587ca9a1435c08c4f88c927ba40a51b2059ba76ac8c0ede68e7a78956763d7",
   "reference/completed_runs/england/iter_10/run_configuration.json": "2258094accf0045c1b24790bb81db70837e5245b409ffe24f480ff195ab1a6d3",
   "reference/completed_runs/england/iter_10/validation_MC_policy.csv": "b05a122425db86b5592b51c69f4e4c7d0788ef700231748358d1dfffe89719eb",
-  "reference/completed_runs/index.json": "e4260aacf69d5693caa70fe5b795c670967592e8e27669e89d86e48b6407fa4a"
+  "reference/completed_runs/index.json": "b5450ff787aa7e0ceae8d907444300fea94e7047708e2710d7c25eafb083dbc2"
 }

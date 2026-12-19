@@ -104,7 +104,7 @@ def reproduce(country,output,iteration=None):
     iteration = manifest['iteration']
     figures = manifest['manuscript_figure_files']
     plot_end = manifest.get('plot_end',manifest['control_end'])
-    if country in ('england','belgium'):
+    if country=='belgium' or (country=='england' and len(figures)>1):
         observed = pd.read_csv(ROOT/'data'/country/'pf_observations.csv')
         ages = ('0_44','45_64','65_plus') if country=='england' else ('0_39','40_59','60_plus')
         name = figures[1] if country=='england' else figures[0]
@@ -124,12 +124,15 @@ def reproduce(country,output,iteration=None):
         actions_figure(country,daily,government,output,control_end=manifest['control_end'],name=figures[0],
                        title=title,decisions=decisions)
         _plot_data(daily,government,['a_'+age for age in COUNTRY_AGES[country]],manifest['control_start'],manifest['control_end']).to_csv(output/'actions_figure_data.csv',index=False)
-    if country=='england':
+    if country=='england' and len(figures)>2:
         occupancy_figure(country,daily,observed,output,plot_end=plot_end,name=figures[2],
                          title=f'England · Mechanical-ventilation occupancy · RL iteration {iteration}')
         _plot_data(daily,observed,['mv_beds_all_ages'],manifest['control_start'],plot_end).to_csv(output/'ventilation_figure_data.csv',index=False)
         _england_results(daily,manifest,directory,output)
-        for extension in ('png','pdf'):
-            (output/f'england_iter{iteration:02d}_actions_corrected.{extension}').unlink(missing_ok=True)
-    (output/'reproduction.json').unlink(missing_ok=True)
+    if country=='england':
+        for stem in (f'england_iter{iteration:02d}_actions_corrected','actions_saved_policy','actions_government_vs_rl'):
+            for extension in ('png','pdf'):
+                (output/f'{stem}.{extension}').unlink(missing_ok=True)
+    for name in ('reproduction.json','saved_analysis_manifest.json'):
+        (output/name).unlink(missing_ok=True)
     return output

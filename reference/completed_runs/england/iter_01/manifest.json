@@ -35,6 +35,12 @@
     "rl_summary.json": "83340f622f61313d51939c5911cd667c3c7da26a1972079aadbef6c6fcffedaa",
     "rl_tail_daily.csv": "825e6e5357afaa7289c3e5e60b963f39b6a5a64dad9953b47bdca5602511302d",
     "run_configuration.json": "2258094accf0045c1b24790bb81db70837e5245b409ffe24f480ff195ab1a6d3",
-    "validation_MC_policy.csv": "f284708c7259a2108358fef9b0223f163cb87a1b02291ac608057bebf5999831"
-  }
+    "validation_MC_policy.csv": "f284708c7259a2108358fef9b0223f163cb87a1b02291ac608057bebf5999831",
+    "government_actions.csv": "fb8ba18eaf6408567a4c091e440accaeb68c868d77dbf827fb589c7676c6bdbd"
+  },
+  "manuscript_figure_files": [
+    "england_iter01_actions"
+  ],
+  "government_actions_file": "government_actions.csv",
+  "government_actions_source": "data/england/government_actions.csv"
 }
