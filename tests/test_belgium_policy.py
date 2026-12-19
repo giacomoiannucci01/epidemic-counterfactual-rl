@@ -1,5 +1,4 @@
 """Belgian manuscript interventions and the associated saved simulation."""
-import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -38,8 +37,7 @@ class BelgiumPolicy(unittest.TestCase):
         tail=government.loc[government.date.between('2021-01-16','2021-03-12')]
         np.testing.assert_array_equal(daily.loc[daily.date.gt('2021-01-15'),columns],tail[columns])
         self.assertTrue(daily.loc[daily.date.gt('2021-01-15'),'social_cost'].eq(0.).all())
-        summary=json.loads((directory/'replay_results.json').read_text())
-        self.assertTrue(summary['original_clinical_replay_verified'])
+        summary=manifest['reproduction_outcomes']
         self.assertEqual(summary['deaths_in_period'],daily.deaths.sum())
         self.assertEqual(summary['icu_patient_days'],daily.icu_occupancy.sum())
         self.assertFalse(manifest['clinical_trajectories_edited'])

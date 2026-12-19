@@ -14,7 +14,7 @@ def build(output):
                                      cwd=root,text=True).splitlines()
     allowed = {'data','epidemic_rl','tests','reference','provenance'}
     top = {'README.md','RECOVERED_RESULTS.md','DATA_SOURCES.md','NOTICE','LICENSE',
-           'CITATION.cff','CITATION.bib','pyproject.toml','requirements.txt','requirements-belgium-replay.txt'}
+           'CITATION.cff','CITATION.bib','pyproject.toml','requirements.txt'}
     files = {}
     replacements = [('https://github.com/giacomoiannucci01/epidemic-counterfactual-rl',
                      '[repository omitted for review]'),

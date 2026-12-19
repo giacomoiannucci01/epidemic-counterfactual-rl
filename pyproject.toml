@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "epidemic-counterfactual-rl"
-version = "0.3.2"
+version = "0.3.3"
 description = "Particle-filtered epidemic counterfactual RL for England, Belgium and California"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -30,5 +30,5 @@ include = ["epidemic_rl*"]
 "share/epidemic-counterfactual-rl/provenance" = ["provenance/*.json"]
 "share/epidemic-counterfactual-rl/provenance/california" = ["provenance/california/*.json"]
 "share/epidemic-counterfactual-rl/provenance/original_kernels" = ["provenance/original_kernels/*.txt"]
-"share/epidemic-counterfactual-rl" = ["CITATION.cff", "CITATION.bib", "DATA_SOURCES.md", "RECOVERED_RESULTS.md", "NOTICE", "requirements-belgium-replay.txt"]
+"share/epidemic-counterfactual-rl" = ["CITATION.cff", "CITATION.bib", "DATA_SOURCES.md", "RECOVERED_RESULTS.md", "NOTICE"]
 

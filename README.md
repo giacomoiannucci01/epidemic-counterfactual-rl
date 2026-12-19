@@ -38,11 +38,10 @@ python -m epidemic_rl run --country california --profile parallel-smoke --output
 
 Replace `california` with `england` or `belgium` to check the other applications. Research profiles use ten iterations for England and Belgium and 25 for California. Override with `--iterations`; see `--help` for all settings.
 
-Inspect inputs without training, or regenerate figures from a completed run:
+Generate the five figures from the saved CSV outputs:
 
 ```bash
-python -m epidemic_rl check --country california
-python -m epidemic_rl plot-run --country california --output outputs/california/research
+python -m epidemic_rl reproduce-saved --output outputs/paper
 ```
 
 ## Model and RL

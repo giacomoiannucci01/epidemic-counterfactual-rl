@@ -11,7 +11,7 @@ def country_name(value):
 
 def parser():
     p=argparse.ArgumentParser(description="Particle-filtered epidemic counterfactuals: England, Belgium or California")
-    p.add_argument('command',choices=['check','run','plot-run','reproduce-saved'])
+    p.add_argument('command',choices=['reproduce-saved','run'])
     p.add_argument('--country',choices=['england','uk','belgium','be','california','ca'],
                    help='Required except for reproduce-saved, which defaults to all three countries')
     p.add_argument('--output',type=Path)
@@ -52,26 +52,10 @@ def main():
         output=(args.output or Path.cwd()/'outputs'/'paper').resolve()
         results={name:reproduce(name,output/name) for name in ('england','belgium','california')}
         print(json.dumps(results,indent=2));return
-    output=(args.output or Path.cwd()/'outputs'/country/('run' if args.command=='plot-run' else args.command)).resolve()
-    if args.command=='plot-run':
-        from .plotting import run_figures
-        print(json.dumps(run_figures(country,output),indent=2));return
+    output=(args.output or Path.cwd()/'outputs'/country/args.command).resolve()
     if args.command=='reproduce-saved':
         from .saved import reproduce
         print(json.dumps(reproduce(country,output,args.iteration),indent=2));return
-    if args.command=='check':
-        from .engine import Engine, study_calendar, PAPER_HEALTH_REFERENCES
-        e=Engine(country)
-        manifest={'country':country,'observed_rows':len(e.observed),'observed_channels':e.obs_columns,
-                  'calendar':study_calendar(country),
-                  'transmission_process':e.transmission_process.manifest(),
-                  'actions_calendar_rows':len(e.gov),'policy_state_features':len(e.feature_names()),
-                  'statistics_in_policy_state':['mean','standard deviation'],
-                  'action_history_lags':1,'social_budget':e.budget,
-                  'reward_scale':e.reward_scale,
-                  'health_denominators':PAPER_HEALTH_REFERENCES[country],
-                  'model_parameter_estimation_at_runtime':False}
-        print(json.dumps(manifest,indent=2));return
     from .planning import RunConfig,Experiment
     from .plotting import run_figures
     config=(RunConfig.research(country) if args.profile=='research'
