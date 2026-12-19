@@ -103,23 +103,31 @@ def _england_results(daily,manifest,directory,output):
 def reproduce(country,output,iteration=None):
     daily,manifest,directory = load_run(country,iteration)
     output = Path(output);output.mkdir(parents=True,exist_ok=True)
-    label = f"{country.title()} | Iteration {manifest['iteration']} | Saved outputs"
+    iteration = manifest['iteration']
     figures = manifest['manuscript_figure_files']
     plot_end = manifest.get('plot_end',manifest['control_end'])
     if country in ('england','belgium'):
         observed = pd.read_csv(ROOT/'data'/country/'pf_observations.csv')
         ages = ('0_44','45_64','65_plus') if country=='england' else ('0_39','40_59','60_plus')
         name = figures[1] if country=='england' else figures[0]
-        cases_figure(country,daily,observed,output,plot_end=plot_end,run_label=label,name=name)
-        _plot_data(daily,observed,['cases_'+age for age in ages],manifest['control_start'],plot_end).to_csv(output/'cases_figure_data.csv',index=False)
+        cases = pd.read_csv(directory/manifest['cases_figure_daily_file']) if manifest.get('cases_figure_daily_file') else daily
+        title=(f'England · Daily confirmed cases · RL iteration {iteration}' if country=='england'
+               else f'Cases | Iteration {iteration} | λ = {manifest["lambda"]:.3f}')
+        cases_figure(country,cases,observed,output,plot_end=plot_end,name=name,title=title)
+        _plot_data(cases,observed,['cases_'+age for age in ages],manifest['control_start'],plot_end).to_csv(output/'cases_figure_data.csv',index=False)
     if country in ('england','california'):
-        name = 'government_daily.csv' if country=='england' else 'government_actions.csv'
+        name = manifest.get('government_actions_file','government_actions.csv')
         government = pd.read_csv(directory/name)
-        actions_figure(country,daily,government,output,control_end=manifest['control_end'],run_label=label,name=figures[0])
+        decisions = pd.read_csv(directory/'decisions_and_policy_state.csv') if country=='california' else None
+        title=(f'England · Government and RL interventions · iteration {iteration}' if country=='england'
+               else f'California: Actions | λ = {manifest["lambda"]:.3f}')
+        actions_figure(country,daily,government,output,control_end=manifest['control_end'],name=figures[0],
+                       title=title,decisions=decisions)
         _plot_data(daily,government,['a_'+age for age in COUNTRY_AGES[country]],manifest['control_start'],manifest['control_end']).to_csv(output/'actions_figure_data.csv',index=False)
     results = None
     if country=='england':
-        occupancy_figure(country,daily,observed,output,plot_end=plot_end,run_label=label,name=figures[2])
+        occupancy_figure(country,daily,observed,output,plot_end=plot_end,name=figures[2],
+                         title=f'England · Mechanical-ventilation occupancy · RL iteration {iteration}')
         _plot_data(daily,observed,['mv_beds_all_ages'],manifest['control_start'],plot_end).to_csv(output/'ventilation_figure_data.csv',index=False)
         results = _england_results(daily,manifest,directory,output)
     metadata = {'country':country,'iteration':manifest['iteration'],

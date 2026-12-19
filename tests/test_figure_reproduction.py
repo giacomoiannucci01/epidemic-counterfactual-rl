@@ -37,7 +37,7 @@ class FigureReproduction(unittest.TestCase):
         before = {p:hashlib.sha256(p.read_bytes()).hexdigest()
                   for p in (ROOT/'reference/completed_runs').rglob('*') if p.is_file()}
         expected = {
-            'england':['england_iter10_actions_corrected','england_iter10_cases_RL_vs_real','england_iter10_mv_RL_vs_real'],
+            'england':['england_iter10_actions','england_iter10_cases_RL_vs_real','england_iter10_mv_RL_vs_real'],
             'belgium':['cases_by_age'],'california':['california_iter25_actions']}
         with tempfile.TemporaryDirectory() as output, patch.object(Engine,'__init__',side_effect=AssertionError('Simulation invoked')):
             for country,names in expected.items():
@@ -63,11 +63,31 @@ class FigureReproduction(unittest.TestCase):
             native = raw.loc[raw.date.le('2021-01-31')]
             for age in ('0_44','45_64','65_plus'):
                 np.testing.assert_allclose(values['cases_'+age+'_rl'],native['cases_'+age],rtol=1e-14)
-            government = pd.read_csv(directory/'government_daily.csv')
+            ventilation=pd.read_csv(england/'ventilation_figure_data.csv')
+            np.testing.assert_array_equal(ventilation.mv_beds_all_ages_rl,native.mv_beds_all_ages)
+            government = pd.read_csv(directory/'government_actions.csv').query("date <= '2021-01-15'")
             interventions = pd.read_csv(england/'actions_figure_data.csv')
             self.assertEqual(len(interventions),96)
             for age in ('0_44','45_64','65_plus'):
                 np.testing.assert_array_equal(interventions['a_'+age+'_historical'],government['a_'+age])
+            np.testing.assert_array_equal(interventions.iloc[0][['a_0_44_historical','a_45_64_historical','a_65_plus_historical']].to_numpy(float),[.878,.927,.868])
+            np.testing.assert_array_equal(interventions.loc[interventions.date.eq('2021-01-05'),['a_0_44_historical','a_45_64_historical','a_65_plus_historical']].to_numpy(),[[.056,.785,.526]])
+            np.testing.assert_array_equal(interventions.loc[interventions.date.eq('2021-01-06'),['a_0_44_historical','a_45_64_historical','a_65_plus_historical']].to_numpy(),[[.059,.786,.248]])
+            belgium=pd.read_csv(Path(output)/'belgium/cases_figure_data.csv')
+            original=pd.read_csv(ROOT/'reference/completed_runs/belgium/iter_10/rl_daily.csv')
+            original=original.loc[original.date.le('2021-01-15')]
+            self.assertEqual(len(belgium),96)
+            for age in ('0_39','40_59','60_plus'):
+                np.testing.assert_array_equal(belgium['cases_'+age+'_rl'],original['reported_cases_simulated_'+age])
+            self.assertEqual(belgium.cases_0_39_rl.max(),15590.)
+            california=pd.read_csv(Path(output)/'california/actions_figure_data.csv')
+            raw,_,directory=load_run('california')
+            raw=raw.loc[raw.date.le('2021-01-17')]
+            government=pd.read_csv(directory/'government_actions.csv').query("date <= '2021-01-17'")
+            self.assertEqual(len(california),98)
+            for age in ('0_49','50_64','65_plus'):
+                np.testing.assert_array_equal(california['a_'+age+'_rl'],raw['a_'+age])
+                np.testing.assert_array_equal(california['a_'+age+'_historical'],government['a_'+age])
         after = {p:hashlib.sha256(p.read_bytes()).hexdigest() for p in before}
         self.assertEqual(before,after)
 

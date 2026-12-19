@@ -38,7 +38,8 @@
     "rl_summary.json": "865709944765c32eff2668ab2b561a6d9e388f798e2e1ab40c76470371314582",
     "rl_tail_daily.csv": "ac1de47052002a60933886a2660f34d2a8aac9027696473c9aa19da1162dc582",
     "run_configuration.json": "d7e1be097ab4c35e2ae97f2fa47dd861afb918680119d7ca8996f4d38e20521d",
-    "validation_MC_policy.csv": "391a441366011af7823873c88ff7f8b298f1acdcbd58a3346fdfad8d2d1eef49"
+    "validation_MC_policy.csv": "391a441366011af7823873c88ff7f8b298f1acdcbd58a3346fdfad8d2d1eef49",
+    "government_actions.csv": "fb8ba18eaf6408567a4c091e440accaeb68c868d77dbf827fb589c7676c6bdbd"
   },
   "death_definition": "Simulated deaths within the study dates; excludes post-horizon expected deaths",
   "mortality_source_file": "england_rl_mortality_calibrated_full_daily.csv",
@@ -51,7 +52,7 @@
     "social_cost_original_units": 24.713910799268326
   },
   "manuscript_figure_files": [
-    "england_iter10_actions_corrected",
+    "england_iter10_actions",
     "england_iter10_cases_RL_vs_real",
     "england_iter10_mv_RL_vs_real"
   ],
@@ -60,5 +61,7 @@
     "configuration.json",
     "run_configuration.json",
     "fixed_clinical_parameters.json"
-  ]
+  ],
+  "government_actions_file": "government_actions.csv",
+  "government_actions_source": "data/england/government_actions.csv"
 }

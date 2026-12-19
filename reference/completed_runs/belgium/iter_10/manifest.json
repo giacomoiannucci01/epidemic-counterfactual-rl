@@ -30,7 +30,8 @@
     "simulation_configuration.json": "4c479e6e96b8302bc6ef12e97e71e6fcfb2aacb268bdd6ff368dec69e0d43487",
     "rl_daily.csv": "29ff344ad721e9037d572b6f1ce47b78ac29412d10924ad3ea90e5f50576563b",
     "rl_decisions.csv": "5702e6d3c81cccd694cf987e6664d0228522629686027c65e61778ecc9f996f5",
-    "training.log": "d0c4dab4eb7e212a0e5cd25464fb06cf879ab1ee1712bcbf6423154e8cbeb77e"
+    "training.log": "d0c4dab4eb7e212a0e5cd25464fb06cf879ab1ee1712bcbf6423154e8cbeb77e",
+    "paper_cases.csv": "f216f721cfe831de416ac92160c05972366afeb1a757af97890d79cc630f7f88"
   },
   "configuration": "configuration.json",
   "main_seed": 2026,
@@ -41,7 +42,7 @@
   "death_definition": "Simulated deaths within the study dates; excludes post-horizon expected deaths",
   "actions_edited": false,
   "reproduction_kind": "figures_from_existing_outputs",
-  "plot_end": "2021-01-31",
+  "plot_end": "2021-01-15",
   "manuscript_figure_files": [
     "cases_by_age"
   ],
@@ -52,5 +53,14 @@
     "icu_patient_days": 61506,
     "social_cost_original_units": 61.52076322874597
   },
-  "saved_simulation_configuration": "simulation_configuration.json"
+  "saved_simulation_configuration": "simulation_configuration.json",
+  "cases_figure_daily_file": "paper_cases.csv",
+  "cases_figure_source": {
+    "file": "rl_daily.csv",
+    "columns": [
+      "reported_cases_simulated_0_39",
+      "reported_cases_simulated_40_59",
+      "reported_cases_simulated_60_plus"
+    ]
+  }
 }
