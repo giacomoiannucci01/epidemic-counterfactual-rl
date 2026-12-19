@@ -28,15 +28,18 @@ COUNTRY_AGES = {"england": AGES, "belgium": AGES,
 POLICY_STATES = ("S", "E", "I", "H", "U", "q")
 PAPER_BUDGETS = {"england": 25.0645, "belgium": 61.713590902679336,
                  "california": 44.34727716242544}
+PAPER_HEALTH_REFERENCES = {"england": (72856., 468700.),
+                           "belgium": (12324., 95037.),
+                           "california": (41713., 377985.)}
 COMPARTMENTS = ("S", "E1", "E2", "I1", "I2", "H", "U", "R")
 S, E1, E2, I1, I2, H, U, R = range(8)
 START, END = date(2020, 10, 12), date(2021, 3, 12)
 DECISION_LENGTHS_BY_COUNTRY = {
-    "england": (14, 14, 14, 14, 14, 14, 12),
-    "belgium": (14, 14, 14, 14, 14, 14, 12),
+    "england": (14, 14, 14, 14, 14, 14, 14),
+    "belgium": (14, 14, 14, 14, 14, 14, 14),
     "california": (14, 14, 14, 14, 14, 14, 14),
 }
-REWARD_SCALES = {"england": 96., "belgium": 96., "california": 98.}
+REWARD_SCALES = {"england": 98., "belgium": 98., "california": 98.}
 DECISION_LENGTHS = DECISION_LENGTHS_BY_COUNTRY["england"]
 CONTROL_DAYS = sum(DECISION_LENGTHS)
 CONTROL_END = START + timedelta(days=CONTROL_DAYS-1)

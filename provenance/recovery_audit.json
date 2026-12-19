@@ -2,8 +2,8 @@
   "calendar": {
     "england": {
       "control_start": "2020-10-12",
-      "control_end": "2021-01-15",
-      "control_days": 96,
+      "control_end": "2021-01-17",
+      "control_days": 98,
       "decision_lengths": [
         14,
         14,
@@ -11,17 +11,17 @@
         14,
         14,
         14,
-        12
+        14
       ],
-      "tail_start": "2021-01-16",
-      "tail_days": 56,
+      "tail_start": "2021-01-18",
+      "tail_days": 54,
       "study_end": "2021-03-12",
       "study_days": 152
     },
     "belgium": {
       "control_start": "2020-10-12",
-      "control_end": "2021-01-15",
-      "control_days": 96,
+      "control_end": "2021-01-17",
+      "control_days": 98,
       "decision_lengths": [
         14,
         14,
@@ -29,10 +29,10 @@
         14,
         14,
         14,
-        12
+        14
       ],
-      "tail_start": "2021-01-16",
-      "tail_days": 56,
+      "tail_start": "2021-01-18",
+      "tail_days": 54,
       "study_end": "2021-03-12",
       "study_days": 152
     },
@@ -56,8 +56,8 @@
     }
   },
   "reward_scales": {
-    "england": 96.0,
-    "belgium": 96.0,
+    "england": 98.0,
+    "belgium": 98.0,
     "california": 98.0
   },
   "england_clinical_parameters": {
@@ -74,7 +74,8 @@
     "england_multiplier": 0.7494361261548264,
     "existing_probabilities_preserved": true,
     "england_equals_belgium_times_multiplier": true,
-    "saved_raw_trajectories_rescaled": false
+    "saved_raw_trajectories_rescaled": false,
+    "saved_analysis_uses_existing_calibrated_series": true
   },
   "health_normalisation": {
     "england_archived_training_denominators": [
@@ -87,7 +88,7 @@
     ],
     "table_values_are_original_training_denominators": false,
     "source": "reference/completed_runs/england/iter_10/government_reference.json",
-    "default_runtime": "Government-policy simulation denominators; table outcomes are not silently substituted",
+    "default_runtime": "Fixed country death/ICU-day references; simulated baselines reported separately",
     "fixed_override": "--health-references DEATHS ICU_DAYS",
     "belgium_archived_training_denominators": [
       19067.41707002706,
@@ -97,14 +98,32 @@
       12324,
       95037
     ],
-    "belgium_table_values_are_original_training_denominators": false
+    "belgium_table_values_are_original_training_denominators": false,
+    "fixed_runtime_values": {
+      "england": [
+        72856.0,
+        468700.0
+      ],
+      "belgium": [
+        12324.0,
+        95037.0
+      ],
+      "california": [
+        41713.0,
+        377985.0
+      ]
+    }
   },
   "belgium": {
     "global_iteration": 10,
     "local_iteration": 6,
     "prior_iterations": 4,
     "main_seed": 2026,
-    "policy_source": "reference/completed_runs/belgium/iter_10/policy_actions.csv"
+    "policy_source": "reference/completed_runs/belgium/iter_10/policy_actions.csv",
+    "archived_closed_loop_expected_cost": 62.80708012963131,
+    "archived_closed_loop_meets_budget": false,
+    "fixed_policy_98_day_cost": 61.83450368392643,
+    "fixed_policy_98_day_meets_budget": false
   },
   "missing_sources": [
     "Calibrations independently documenting the newly requested fitting windows",
@@ -114,5 +133,11 @@
   "parameter_estimation_performed": false,
   "budgets_recalculated": false,
   "calibration_files_checked": 158,
-  "requested_window_records_recovered": 0
+  "requested_window_records_recovered": 0,
+  "archived_results_are_outputs_of_current_belief_controller": false,
+  "historical_belgium_replay_check": {
+    "original_trajectory_reproduced": false,
+    "reason": "Recovered kernels and root candidates did not reproduce the archived daily outcomes",
+    "substituted_for_archived_results": false
+  }
 }

@@ -34,7 +34,7 @@ def parser():
     p.add_argument('--seed',type=int)
     p.add_argument('--iteration',type=int,help='Saved iteration to reproduce')
     p.add_argument('--health-references',type=float,nargs=2,metavar=('DEATHS','ICU_DAYS'),
-                   help='Fixed training denominators; defaults to government-policy simulations')
+                   help='Override the fixed country death and ICU-day denominators')
     p.add_argument('--no-model-assistance',action='store_true',help='Disable simulator-truth recovery (ablation)')
     p.add_argument('--planning-trace-limit',type=int)
     return p
@@ -50,8 +50,10 @@ def main():
         from .saved import reproduce
         print(json.dumps(reproduce(country,output,args.iteration),indent=2));return
     if args.command=='check':
-        from .engine import Engine, study_calendar
+        from .engine import Engine, study_calendar, PAPER_HEALTH_REFERENCES
+        from .paths import ROOT
         e=Engine(country)
+        calibration_audit=json.loads((ROOT/'provenance/recovery_audit.json').read_text())
         manifest={'country':country,'observed_rows':len(e.observed),'observed_channels':e.obs_columns,
                   'calendar':study_calendar(country),
                   'transmission_process':e.transmission_process.manifest(),
@@ -59,6 +61,8 @@ def main():
                   'statistics_in_policy_state':['mean','standard deviation'],
                   'action_history_lags':1,'social_budget':e.budget,
                   'reward_scale':e.reward_scale,
+                  'health_denominators':PAPER_HEALTH_REFERENCES[country],
+                  'requested_calibration_windows_verified':calibration_audit['requested_window_records_recovered']>0,
                   'model_parameter_estimation_at_runtime':False}
         print(json.dumps(manifest,indent=2));return
     from .planning import RunConfig,Experiment

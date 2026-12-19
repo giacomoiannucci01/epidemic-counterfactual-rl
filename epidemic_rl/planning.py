@@ -15,14 +15,14 @@ import numpy as np
 import pandas as pd
 import torch
 
-from .engine import Engine, START, study_calendar
+from .engine import Engine, START, study_calendar, PAPER_HEALTH_REFERENCES
 from .fitted_q import Dataset, FittedPolicy, QNetwork, fit_ddqn
 from .parallel import (atomic_pickle, digest_arrays, guard_checkpoint, ordered_map,
                        single_thread_worker, start_method, worker_pool)
 
 ACTIONS = np.asarray(list(product((1., .7, .4, .2), repeat=3)))
 ORIGINAL_EPISODES = (50000, 47000, 44000, 41000, 38000, 34000, 30000)
-PROTOCOL = "fqi_pf_mean_sd_41_country_calendars_v6"
+PROTOCOL = "fqi_pf_mean_sd_41_98_days_v7"
 
 
 @dataclass
@@ -120,7 +120,7 @@ def scientific_config(config):
     return values
 
 
-def health_reward(deaths, icu, social, lam, references, budget, alpha, reward_scale=96.):
+def health_reward(deaths, icu, social, lam, references, budget, alpha, reward_scale=98.):
     return -reward_scale*(alpha*deaths/references[0] + (1-alpha)*icu/references[1] + lam*social/budget)
 
 
@@ -385,7 +385,7 @@ def _evaluate_policy(rep):
             paired_truth, paired_belief, paired_engine.government_action(dt), dt, 1,
             paired_rng_t, paired_rng_p, phase="evaluation")
         government_deaths += dd; government_icu += uu; government_spend += cost
-    result = {"evaluation_episode": rep, "social_cost": spent, "deaths_plus_pending": d,
+    result = {"evaluation_episode": rep, "social_cost": spent,
               "deaths_in_period": d,
               "icu_patient_days": u, "actions": choices, "mc_workers_inside_evaluation": 1,
               "paired_government": {"deaths_in_period": government_deaths,
@@ -468,14 +468,14 @@ class Experiment:
         simulated_references = (max(float(np.mean(np.array(deaths)+pending)), 1.),
                                 max(float(np.mean(icu)), 1.))
         self.references = (tuple(self.config.health_references) if self.config.health_references is not None
-                           else simulated_references)
+                           else PAPER_HEALTH_REFERENCES[self.engine.country])
         summary = {"deaths_in_period": float(np.mean(deaths)), "icu_patient_days": float(np.mean(icu)),
                    "pending_expected_deaths_after_period": float(np.mean(pending)),
                    "replicates": self.config.government_replicates,
                    "simulated_health_denominators": simulated_references,
                    "training_health_denominators": self.references,
                    "health_denominator_source": ("supplied fixed references" if self.config.health_references is not None
-                                                   else "government-policy simulations")}
+                                                   else "fixed country comparison references")}
         pd.DataFrame(observations).to_csv(self.output/'government_reference_replicates.csv', index=False)
         atomic_pickle(checkpoint, {"summary": summary, "health_denominators": self.references,
                                   "counters": pickle.loads(pickle.dumps(self.counters))})
@@ -611,15 +611,24 @@ class Experiment:
         references = self.government_reference()
         lam = self.config.lambda0 if self.config.lambda0 is not None else (.5 if self.engine.country == "england" else .8)
         trace = []
+        feasible = []
         for iteration in range(1, self.config.outer_iterations+1):
             spent, policies = self.deployment(iteration, lam)
             evaluations = self.evaluate(iteration, lam, policies)
             costs = np.array([row["social_cost"] for row in evaluations]); expected = float(costs.mean())
+            health = float(np.mean([self.config.alpha*row['deaths_in_period']/self.references[0]
+                +(1-self.config.alpha)*row['icu_patient_days']/self.references[1] for row in evaluations]))
+            violation = max(expected-self.engine.budget,0.)
+            if expected <= self.engine.budget:
+                feasible.append((health,iteration))
             following, eta = dual_update(lam, expected, self.engine.budget, self.config.eta0, iteration)
             trace.append({"iteration": iteration, "lambda_used": lam, "lambda_next": following,
                           "social_spend": spent, "expected_policy_spend": expected,
                           "evaluation_spend_standard_error": float(costs.std(ddof=1)/np.sqrt(len(costs))) if len(costs)>1 else 0.,
-                          "evaluation_trajectories": len(evaluations), "budget": self.engine.budget, "eta": eta})
+                          "evaluation_trajectories": len(evaluations), "budget": self.engine.budget, "eta": eta,
+                          "expected_budget_violation": violation,
+                          "meets_estimated_expected_budget": expected<=self.engine.budget,
+                          "mean_normalised_health_loss": health})
             pd.DataFrame(trace).to_csv(self.output/'dual_trace.csv', index=False); lam = following
             print(f"COMPLETED ITERATION {iteration}: realized spend={spent:.6f}, "
                   f"independent expected spend={expected:.6f}, lambda next={lam:.6f}", flush=True)
@@ -630,6 +639,9 @@ class Experiment:
             "social_budget": self.engine.budget, "government_reference": references,
             "health_denominators": self.references, "pf_counters": self.counters,
             "reward_scale": self.engine.reward_scale,
+            "selected_feasible_iteration": min(feasible)[1] if feasible else None,
+            "estimated_feasible_iterations": [iteration for _,iteration in feasible],
+            "final_iteration_meets_estimated_expected_budget": bool(trace[-1]['meets_estimated_expected_budget']),
             "planning_trace_rows_seen": self.stats["planning_trace_seen"], "planning_trace_rows_saved": len(self.planning_trace),
             "network_updates": self.stats["network_updates"], "per_decision_fits": self.stats["fits"],
             "worker_pids": self.stats["worker_pids"], "state_feature_count": len(self.engine.feature_names()),

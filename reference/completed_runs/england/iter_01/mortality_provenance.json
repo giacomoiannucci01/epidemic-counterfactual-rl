@@ -1,0 +1,43 @@
+{
+  "period": [
+    "2020-10-12",
+    "2021-03-12"
+  ],
+  "mortality_multiplier": 0.7494361261548264,
+  "recalibration_fit_unchanged": true,
+  "policy_unchanged": true,
+  "initial_alignment_applied": false,
+  "january_seed": 2026111701,
+  "february_march_seed": 2026111702,
+  "rng_child_index": 1,
+  "method": "Same conditional binomial mortality-thinning protocol and seed streams as iteration 10; no new fit",
+  "source_sha256": {
+    "C:\\Users\\giaco\\Desktop\\epidemic_plots\\daily_deaths_comparisons\\england_mortality_calibrated\\mortality_parameters_calibrated.json": "a20f83407ae7035321d7faf28247bdddaa5e9245d8fc51f24b99ecacdb1121c2",
+    "C:\\Users\\giaco\\Desktop\\epidemic_plots\\outputs\\V18_LATE_CALIBRATED_BUDGET30_LAMBDA05_DUAL20_ETA_ANNEALED\\alpha_0.50\\iter_01\\qworld_00\\rl_daily.csv": "cbf686ec01c7782252f67f5c97df88a9d866dbda3b859a510a997b7135e7f215",
+    "C:\\Users\\giaco\\Desktop\\epidemic_plots\\outputs\\V18_LATE_CALIBRATED_BUDGET30_LAMBDA05_DUAL20_ETA_ANNEALED\\alpha_0.50\\iter_01\\qworld_00\\rl_tail_daily.csv": "63a0c780a67a823f2bbc2faf10f1c6f46afc151f739ed53c5b5a592ac7ead2fe",
+    "belgio_v13\\dati_originali\\raw\\iteration_01\\RL_DAILY_CONTROL_AND_TAIL.csv": "29ff344ad721e9037d572b6f1ce47b78ac29412d10924ad3ea90e5f50576563b"
+  },
+  "belgium_daily_deaths_equal_iteration6": true,
+  "totals": [
+    {
+      "country": "England",
+      "iteration": 1,
+      "start_date": "2020-10-12",
+      "end_date": "2021-03-12",
+      "days": 152,
+      "original_rl_deaths": 33864,
+      "rl_deaths_same_recalibrated_mortality": 25471,
+      "conditional_expected_recalibrated_deaths": 25378.90497610704
+    },
+    {
+      "country": "Belgium",
+      "iteration": 1,
+      "start_date": "2020-10-12",
+      "end_date": "2021-03-12",
+      "days": 152,
+      "original_rl_deaths": 10204,
+      "rl_deaths_same_recalibrated_mortality": 10204,
+      "conditional_expected_recalibrated_deaths": null
+    }
+  ]
+}

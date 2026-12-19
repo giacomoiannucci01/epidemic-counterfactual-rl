@@ -1,0 +1,119 @@
+{
+  "country": "belgium",
+  "iteration": 10,
+  "seed": 2026,
+  "particles": 5000,
+  "evaluations": [
+    {
+      "replicate": 0,
+      "deaths": 38691.0,
+      "icu_patient_days": 261436.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 1,
+      "deaths": 50776.0,
+      "icu_patient_days": 247105.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 2,
+      "deaths": 33498.0,
+      "icu_patient_days": 166449.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 3,
+      "deaths": 47485.0,
+      "icu_patient_days": 256174.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 4,
+      "deaths": 21913.0,
+      "icu_patient_days": 126284.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 5,
+      "deaths": 61419.0,
+      "icu_patient_days": 250491.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 6,
+      "deaths": 63126.0,
+      "icu_patient_days": 289748.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 7,
+      "deaths": 31992.0,
+      "icu_patient_days": 237608.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 8,
+      "deaths": 22868.0,
+      "icu_patient_days": 160688.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 9,
+      "deaths": 66811.0,
+      "icu_patient_days": 339171.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 10,
+      "deaths": 47792.0,
+      "icu_patient_days": 284318.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 11,
+      "deaths": 84196.0,
+      "icu_patient_days": 403641.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 12,
+      "deaths": 34431.0,
+      "icu_patient_days": 197658.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 13,
+      "deaths": 29301.0,
+      "icu_patient_days": 183374.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 14,
+      "deaths": 39162.0,
+      "icu_patient_days": 257137.0,
+      "social_cost": 61.83450368392643
+    },
+    {
+      "replicate": 15,
+      "deaths": 81042.0,
+      "icu_patient_days": 362641.0,
+      "social_cost": 61.83450368392643
+    }
+  ],
+  "mean_deaths": 47156.4375,
+  "mean_icu_patient_days": 251495.1875,
+  "mean_social_cost": 61.83450368392643,
+  "budget": 61.713590902679336,
+  "fixed_policy_within_budget": false,
+  "policy_type": "fixed intervention sequence; no adaptive action replanning",
+  "calendar": {
+    "control_start": "2020-10-12",
+    "control_end": "2021-01-17",
+    "study_end": "2021-03-12"
+  },
+  "source_control_end": "2021-01-15",
+  "model_assistance": true,
+  "new_training_performed": false,
+  "new_parameter_estimation_performed": false
+}

@@ -12,7 +12,7 @@ from .paths import ROOT
 from .plotting import counterfactual, deaths_figure, save, style, COLORS
 
 
-def load_run(country, iteration=None):
+def _saved_source(country, iteration=None):
     reference = ROOT / 'reference/completed_runs'
     index = json.loads((reference/'index.json').read_text())
     settings = index[country]
@@ -25,13 +25,38 @@ def load_run(country, iteration=None):
     for name, expected in manifest['files_sha256'].items():
         if hashlib.sha256((directory/name).read_bytes()).hexdigest() != expected:
             raise RuntimeError(f'Saved source checksum differs: {directory/name}')
-    daily = pd.read_csv(directory/'rl_daily.csv')
-    if (directory/'rl_tail_daily.csv').exists():
+    return manifest,directory
+
+
+def load_policy(country, iteration=None):
+    """Load actions independently of the clinical trajectory they once generated."""
+    manifest,directory = _saved_source(country,iteration)
+    path = directory/('policy_actions.csv' if (directory/'policy_actions.csv').exists() else 'rl_daily.csv')
+    columns = ['a_'+age for age in COUNTRY_AGES[country]]
+    policy = pd.read_csv(path).set_index('date')[columns]
+    engine = Engine(country)
+    dates = pd.date_range(START,engine.control_end).strftime('%Y-%m-%d')
+    source_end = manifest.get('archived_control_end',manifest['control_end'])
+    policy = policy.loc[policy.index<=source_end].reindex(dates)
+    # The seventh decision remains constant through the new control end.
+    missing = policy.isna().any(axis=1)
+    if missing.any():
+        if missing.loc[:source_end].any():
+            raise RuntimeError('Supplied policy has missing control-day actions')
+        policy.loc[missing] = policy.loc[source_end].to_numpy()
+    return policy,manifest,directory
+
+
+def load_run(country, iteration=None):
+    manifest,directory = _saved_source(country,iteration)
+    analysis_file = manifest.get('analysis_daily_file')
+    daily = pd.read_csv(directory/(analysis_file or 'rl_daily.csv'))
+    if not analysis_file and (directory/'rl_tail_daily.csv').exists():
         daily = pd.concat([daily,pd.read_csv(directory/'rl_tail_daily.csv')],ignore_index=True)
-    if country == 'england':
+    if not analysis_file and country == 'england':
         daily = daily.rename(columns={'new_deaths_total':'deaths','true_U_total':'icu_occupancy',
                                        'social_contact_loss_original_units':'social_cost'})
-    elif country == 'belgium':
+    elif not analysis_file and country == 'belgium':
         daily['icu_occupancy'] = daily['icu']
         daily['social_cost'] = daily['daily_social_cost'].fillna(0.)
         for age in ('0_39','40_59','60_plus'):
@@ -42,9 +67,9 @@ def load_run(country, iteration=None):
         control = daily.date.le(manifest['control_end'])
         if policy.index.tolist() != daily.loc[control,'date'].tolist():
             raise RuntimeError('Supplied policy does not cover every control day')
-        daily.loc[control,columns] = policy.loc[daily.loc[control,'date'],columns].to_numpy()
-        engine = Engine(country)
-        daily.loc[control,'social_cost'] = [engine.contact_loss(a) for a in daily.loc[control,columns].to_numpy()]
+        if not np.array_equal(daily.loc[control,columns].to_numpy(),
+                              policy.loc[daily.loc[control,'date'],columns].to_numpy()):
+            raise RuntimeError('Saved clinical trajectory does not match the supplied policy; simulate it first')
     daily = daily.sort_values('date').reset_index(drop=True)
     expected_dates = pd.date_range(manifest['control_start'],manifest['study_end']).strftime('%Y-%m-%d').tolist()
     if daily.date.tolist() != expected_dates:
@@ -53,10 +78,10 @@ def load_run(country, iteration=None):
         raise RuntimeError('Saved clinical trajectory contains missing values')
     # Tail cost is descriptive in the source files and is excluded from the control budget.
     daily.loc[daily.date.gt(manifest['control_end']),'social_cost'] = 0.
-    expected = manifest['source_outcomes']
+    expected = manifest.get('analysis_outcomes',manifest['source_outcomes'])
     for column, key in [('deaths','deaths_in_period'),('icu_occupancy','icu_patient_days'),
                         ('social_cost','social_cost_original_units')]:
-        target = manifest.get('policy_social_cost',expected[key]) if column=='social_cost' else expected[key]
+        target = expected[key]
         if not np.isclose(daily[column].sum(),target,rtol=0,atol=1e-8):
             raise RuntimeError(f'Saved {column} total differs from its source summary')
     return daily, manifest, directory
@@ -66,7 +91,8 @@ def reproduce(country, output, iteration=None):
     daily, manifest, directory = load_run(country,iteration)
     output = Path(output); output.mkdir(parents=True,exist_ok=True)
     observed = pd.read_csv(ROOT/'data'/country/'pf_observations.csv')
-    label = f"Iteration {manifest['iteration']} | lambda {manifest['lambda']:.3f} | Saved simulation"
+    kind = 'Fixed policy replay' if manifest.get('analysis_kind')=='fixed_policy_replay' else 'Saved simulation'
+    label = f"Iteration {manifest['iteration']} | lambda {manifest['lambda']:.3f} | {kind}"
     counterfactual(country,daily,observed,output,run_label=label,
                    plot_end='2021-02-28' if country=='california' else '2021-01-31')
     deaths = pd.read_csv(ROOT/'data'/country/('deaths_total.csv' if country=='england' else 'deaths.csv'))
@@ -102,6 +128,9 @@ def reproduce(country, output, iteration=None):
         'period_deaths_model':float(daily.deaths.sum()),
         'period_icu_patient_days':float(daily.icu_occupancy.sum()),
         'control_social_cost':float(daily.social_cost.sum()),
+        'control_end':manifest['control_end'],
+        'result_kind':manifest.get('analysis_kind','archived_training_trajectory'),
+        'matches_current_training_protocol':manifest.get('matches_current_training_protocol',False),
         'study_end':manifest['study_end']}
     (output/'saved_analysis_manifest.json').write_text(json.dumps(metadata,indent=2)+'\n')
     return metadata
@@ -110,11 +139,10 @@ def reproduce(country, output, iteration=None):
 def evaluate_policy(country, output, config, iteration=None):
     """Simulate the supplied policy with the shared epidemic model and filter."""
     from .planning import Simulation
-    daily,manifest,_ = load_run(country,iteration)
+    config.validate()
+    policy,manifest,_ = load_policy(country,iteration)
     output = Path(output);output.mkdir(parents=True,exist_ok=True)
     engine = Engine(country)
-    columns = ['a_'+age for age in engine.ages]
-    policy = daily.set_index('date')[columns]
     outcomes = []
     for rep in range(config.eval_episodes):
         rng_t,rng_p = [np.random.default_rng(s) for s in np.random.SeedSequence([config.seed,rep,981]).spawn(2)]
@@ -138,6 +166,14 @@ def evaluate_policy(country, output, config, iteration=None):
                'mean_deaths':float(np.mean([r['deaths'] for r in outcomes])),
                'mean_icu_patient_days':float(np.mean([r['icu_patient_days'] for r in outcomes])),
                'mean_social_cost':float(np.mean([r['social_cost'] for r in outcomes])),
+               'budget':engine.budget,
+               'fixed_policy_within_budget':bool(np.mean([r['social_cost'] for r in outcomes])<=engine.budget),
+               'policy_type':'fixed intervention sequence; no adaptive action replanning',
+               'policy_sha256':hashlib.sha256(policy.to_csv().encode()).hexdigest(),
+               'death_definition':'Simulated deaths within study dates; no pending-death penalty',
+               'calendar':{'control_start':str(START),'control_end':str(engine.control_end),'study_end':str(engine.end)},
+               'source_control_end':manifest.get('archived_control_end',manifest['control_end']),
+               'model_assistance':config.model_assistance,
                'new_training_performed':False,'new_parameter_estimation_performed':False}
     (output/'policy_evaluation.json').write_text(json.dumps(summary,indent=2)+'\n')
     return summary

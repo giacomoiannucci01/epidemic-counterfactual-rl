@@ -14,12 +14,12 @@ def verify(folder):
     calendar=summary['calendar']
     california=summary['country']=='california'
     end='2021-02-28' if california else '2021-03-12'
-    tail_days=42 if california else 56
+    tail_days=42 if california else 54
     study_days=140 if california else 152
-    control_days=98 if california else 96
-    last_duration=14 if california else 12
-    control_end='2021-01-17' if california else '2021-01-15'
-    tail_start='2021-01-18' if california else '2021-01-16'
+    control_days=98
+    last_duration=14
+    control_end='2021-01-17'
+    tail_start='2021-01-18'
     assert calendar=={'control_start':'2020-10-12','control_end':control_end,
                       'control_days':control_days,'decision_lengths':[14]*6+[last_duration],'tail_start':tail_start,
                       'tail_days':tail_days,'study_end':end,'study_days':study_days}

@@ -14,7 +14,7 @@ class ScientificContracts(unittest.TestCase):
         from epidemic_rl.planning import health_reward, dual_update
         a=health_reward(2,3,5,1,(100,200),30,.5)
         b=health_reward(2,3,5,2,(100,200),30,.5)
-        self.assertAlmostEqual(b-a,-96*5/30)
+        self.assertAlmostEqual(b-a,-98*5/30)
         self.assertEqual(dual_update(.5,30,30,.4,1),(.5,.4))
 
     def test_systematic_resampling_mass_and_reproducibility(self):

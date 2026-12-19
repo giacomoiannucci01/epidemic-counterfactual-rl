@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "epidemic-counterfactual-rl"
-version = "0.2.0"
+version = "0.2.1"
 description = "Particle-filtered epidemic counterfactual RL for England, Belgium and California"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -22,7 +22,7 @@ include = ["epidemic_rl*", "legacy*"]
 "share/epidemic-counterfactual-rl/data/england" = ["data/england/*.csv", "data/england/*.xlsx"]
 "share/epidemic-counterfactual-rl/data/belgium" = ["data/belgium/*.csv", "data/belgium/*.xlsx"]
 "share/epidemic-counterfactual-rl/data/california" = ["data/california/*.csv", "data/california/*.json", "data/california/*.npz"]
-"share/epidemic-counterfactual-rl/reference/completed_runs" = ["reference/completed_runs/*.json"]
+"share/epidemic-counterfactual-rl/reference/completed_runs" = ["reference/completed_runs/*.json", "reference/completed_runs/*.csv"]
 "share/epidemic-counterfactual-rl/reference/completed_runs/england/iter_01" = ["reference/completed_runs/england/iter_01/*.csv", "reference/completed_runs/england/iter_01/*.json"]
 "share/epidemic-counterfactual-rl/reference/completed_runs/england/iter_10" = ["reference/completed_runs/england/iter_10/*.csv", "reference/completed_runs/england/iter_10/*.json"]
 "share/epidemic-counterfactual-rl/reference/completed_runs/belgium/iter_10" = ["reference/completed_runs/belgium/iter_10/*.csv", "reference/completed_runs/belgium/iter_10/*.json", "reference/completed_runs/belgium/iter_10/*.log"]

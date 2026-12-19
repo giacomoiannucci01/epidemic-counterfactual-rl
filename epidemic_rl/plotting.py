@@ -136,8 +136,8 @@ def policy_figures(country, rl, government, output, summary, run_label=None):
     save(fig,output,'actions_government_vs_rl')
     budget=float(summary['social_budget'])
     ref=summary['government_reference'];alpha=summary['config']['alpha']
-    dr=max(ref['deaths_in_period']+ref['pending_expected_deaths_after_period'],1.)
-    ur=max(ref['icu_patient_days'],1.)
+    dr,ur=summary.get('health_denominators',
+                      (max(ref['deaths_in_period'],1.),max(ref['icu_patient_days'],1.)))
     fig,axes=plt.subplots(2,1,figsize=(10.5,7),sharex=True)
     rows=[]
     for frame,ls,label in [(g,'-','Government'),(r,'--','RL')]:

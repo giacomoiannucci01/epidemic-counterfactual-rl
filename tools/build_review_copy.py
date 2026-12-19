@@ -1,4 +1,4 @@
-"""Build a clean review archive while retaining the original licence."""
+"""Build an anonymous review archive with the MIT licence terms retained."""
 import argparse
 import hashlib
 import io
@@ -34,7 +34,7 @@ def build(output):
         if rel.parts[:2] in [('reference','development'),('provenance','archive')]:continue
         if '__pycache__' in rel.parts or path.suffix=='.pyc':continue
         data = path.read_bytes()
-        if name != 'LICENSE' and path.suffix.lower() not in {'.npz','.xlsx','.png','.pdf'}:
+        if path.suffix.lower() not in {'.npz','.xlsx','.png','.pdf'}:
             data = redact(data.decode('utf-8-sig')).encode('utf-8')
         if path.suffix.lower()=='.xlsx':
             stream = io.BytesIO()
@@ -69,14 +69,14 @@ def build(output):
                                   for name in original_hashes if name in files},indent=2)+'\n').encode()
     files['review_anonymisation.json'] = (json.dumps({
         'project_author_metadata_redacted':True,'public_repository_unchanged':True,
-        'original_licence_retained':True,'identifying_attribution_retained_in':['LICENSE'],
+        'mit_licence_terms_retained':True,'identifying_attribution_retained_in':[],
         'development_archives_included':False,'temporary_outputs_included':False},indent=2)+'\n').encode()
-    files['README.md'] += b'\nReview copy: author metadata are redacted; the original copyright notice is retained in LICENSE.\n'
+    files['README.md'] += b'\nAnonymous review copy. Public author metadata are omitted from this copy.\n'
     output = Path(output).resolve();output.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as archive:
         for name,data in files.items():archive.writestr('counterfactual-rl-review/'+name,data)
     print(output)
-    print(f'{len(files)} files; source, inputs and recovered runs only. Original LICENSE retained.')
+    print(f'{len(files)} files; anonymous source, inputs and recovered runs; MIT terms retained.')
     return output
 
 
