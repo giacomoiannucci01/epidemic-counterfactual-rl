@@ -96,8 +96,6 @@ def _england_results(daily,manifest,directory,output):
         rows.append({'quantity':key,'government_reference':gov[key],'rl_iteration_10':value,
                      'paper_rl':target,'matches_reported_precision':matches})
     pd.DataFrame(rows).to_csv(output/'england_results.csv',index=False)
-    return {'values':values,'government_reference':government,
-            'all_rl_values_match_reported_precision':True}
 
 
 def reproduce(country,output,iteration=None):
@@ -124,17 +122,10 @@ def reproduce(country,output,iteration=None):
         actions_figure(country,daily,government,output,control_end=manifest['control_end'],name=figures[0],
                        title=title,decisions=decisions)
         _plot_data(daily,government,['a_'+age for age in COUNTRY_AGES[country]],manifest['control_start'],manifest['control_end']).to_csv(output/'actions_figure_data.csv',index=False)
-    results = None
     if country=='england':
         occupancy_figure(country,daily,observed,output,plot_end=plot_end,name=figures[2],
                          title=f'England · Mechanical-ventilation occupancy · RL iteration {iteration}')
         _plot_data(daily,observed,['mv_beds_all_ages'],manifest['control_start'],plot_end).to_csv(output/'ventilation_figure_data.csv',index=False)
-        results = _england_results(daily,manifest,directory,output)
-    metadata = {'country':country,'iteration':manifest['iteration'],
-        'operation':'figure_regeneration_from_saved_outputs',
-        'new_training_performed':False,'new_simulation_performed':False,
-        'new_parameter_estimation_performed':False,'new_filter_updates_performed':False,
-        'original_values_modified':False,'figures':figures,'source':manifest,
-        'numeric_results':results}
-    (output/'reproduction.json').write_text(json.dumps(metadata,indent=2)+'\n')
-    return metadata
+        _england_results(daily,manifest,directory,output)
+    (output/'reproduction.json').unlink(missing_ok=True)
+    return output

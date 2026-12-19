@@ -42,11 +42,10 @@ class FigureReproduction(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output, patch.object(Engine,'__init__',side_effect=AssertionError('Simulation invoked')):
             for country,names in expected.items():
                 folder = Path(output)/country
-                metadata = reproduce(country,folder)
-                self.assertEqual(metadata['figures'],names)
-                self.assertFalse(metadata['new_training_performed'])
-                self.assertFalse(metadata['new_simulation_performed'])
-                self.assertFalse(metadata['original_values_modified'])
+                folder.mkdir()
+                (folder/'reproduction.json').write_text('{}\n')
+                self.assertEqual(reproduce(country,folder),folder)
+                self.assertEqual({p.suffix for p in folder.iterdir()},{'.csv','.png','.pdf'})
                 self.assertEqual({p.stem for p in folder.glob('*.png')},set(names))
                 self.assertEqual({p.stem for p in folder.glob('*.pdf')},set(names))
             england = Path(output)/'england'
@@ -55,10 +54,9 @@ class FigureReproduction(unittest.TestCase):
             self.assertEqual(table.loc['deaths_in_period','rl_iteration_10'],53968)
             self.assertEqual(table.loc['icu_patient_days','rl_iteration_10'],324538)
             self.assertAlmostEqual(table.loc['social_cost_original_units','rl_iteration_10'],24.713910799268326)
-            report = json.loads((england/'reproduction.json').read_text())
-            self.assertEqual(report['source']['control_end'],'2021-01-15')
-            self.assertIn('configuration.json',report['source']['original_configuration_files'])
-            raw,_,directory = load_run('england')
+            raw,manifest,directory = load_run('england')
+            self.assertEqual(manifest['control_end'],'2021-01-15')
+            self.assertIn('configuration.json',manifest['original_configuration_files'])
             values = pd.read_csv(england/'cases_figure_data.csv')
             native = raw.loc[raw.date.le('2021-01-31')]
             for age in ('0_44','45_64','65_plus'):

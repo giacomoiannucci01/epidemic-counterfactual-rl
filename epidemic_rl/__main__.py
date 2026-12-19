@@ -50,12 +50,14 @@ def main():
     if args.command=='reproduce-saved' and country is None:
         from .saved import reproduce
         output=(args.output or Path.cwd()/'outputs'/'paper').resolve()
-        results={name:reproduce(name,output/name) for name in ('england','belgium','california')}
-        print(json.dumps(results,indent=2));return
+        for name in ('england','belgium','california'):
+            reproduce(name,output/name)
+        print('Figures and CSV data:',output);return
     output=(args.output or Path.cwd()/'outputs'/country/args.command).resolve()
     if args.command=='reproduce-saved':
         from .saved import reproduce
-        print(json.dumps(reproduce(country,output,args.iteration),indent=2));return
+        reproduce(country,output,args.iteration)
+        print('Figures and CSV data:',output);return
     from .planning import RunConfig,Experiment
     from .plotting import run_figures
     config=(RunConfig.research(country) if args.profile=='research'
