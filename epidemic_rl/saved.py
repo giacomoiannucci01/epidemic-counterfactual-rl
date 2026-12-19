@@ -108,7 +108,9 @@ def reproduce(country,output,iteration=None):
         observed = pd.read_csv(ROOT/'data'/country/'pf_observations.csv')
         ages = ('0_44','45_64','65_plus') if country=='england' else ('0_39','40_59','60_plus')
         name = figures[1] if country=='england' else figures[0]
-        cases = pd.read_csv(directory/manifest['cases_figure_daily_file']) if manifest.get('cases_figure_daily_file') else daily
+        columns=manifest.get('cases_figure_columns')
+        cases=(daily[['date',*columns.values()]].rename(columns={source:target for target,source in columns.items()})
+               if columns else daily)
         title=(f'England · Daily confirmed cases · RL iteration {iteration}' if country=='england'
                else f'Cases | Iteration {iteration} | λ = {manifest["lambda"]:.3f}')
         cases_figure(country,cases,observed,output,plot_end=plot_end,name=name,title=title)

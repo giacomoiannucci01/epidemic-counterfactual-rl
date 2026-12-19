@@ -29,9 +29,8 @@ class FigureReproduction(unittest.TestCase):
                     for column in ('cases_0_39','cases_40_59','cases_60_plus','a_65_plus'):
                         np.testing.assert_array_equal(daily[column],raw[column])
                     self.assertEqual(manifest['source_iteration']+manifest['prior_iterations'],10)
-                    original=pd.read_csv(directory/'rl_daily.csv')
-                    self.assertEqual(original.deaths.sum(),10204)
-                    self.assertEqual(original.icu.sum(),58791)
+                    for obsolete in ('rl_daily.csv','rl_decisions.csv','paper_cases.csv'):
+                        self.assertFalse((directory/obsolete).exists())
 
     def test_exact_five_figures_without_simulation_or_source_changes(self):
         before = {p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -72,7 +71,7 @@ class FigureReproduction(unittest.TestCase):
             np.testing.assert_array_equal(interventions.loc[interventions.date.eq('2021-01-05'),['a_0_44_historical','a_45_64_historical','a_65_plus_historical']].to_numpy(),[[.056,.785,.526]])
             np.testing.assert_array_equal(interventions.loc[interventions.date.eq('2021-01-06'),['a_0_44_historical','a_45_64_historical','a_65_plus_historical']].to_numpy(),[[.059,.786,.248]])
             belgium=pd.read_csv(Path(output)/'belgium/cases_figure_data.csv')
-            original=pd.read_csv(ROOT/'reference/completed_runs/belgium/iter_10/rl_daily.csv')
+            original=pd.read_csv(ROOT/'reference/completed_runs/belgium/iter_10/manuscript_daily.csv')
             original=original.loc[original.date.le('2021-01-15')]
             self.assertEqual(len(belgium),96)
             for age in ('0_39','40_59','60_plus'):

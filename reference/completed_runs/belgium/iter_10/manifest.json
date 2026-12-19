@@ -4,8 +4,6 @@
   "source_iteration": 6,
   "prior_iterations": 4,
   "iteration_mapping_source": "Author confirmation: four iterations preceded this six-iteration block",
-  "source_archive": "BE_V13_REAL_PLOT_DATA_20261113_104302.zip",
-  "source_directory": "raw/iteration_06",
   "control_start": "2020-10-12",
   "control_end": "2021-01-15",
   "study_end": "2021-03-12",
@@ -14,9 +12,9 @@
   "simulation_rerun": true,
   "seed_source": "First saved evaluation seed minus 90001, the offset in the archived runner",
   "source_outcomes": {
-    "deaths_in_period": 10204.0,
-    "icu_patient_days": 58791.0,
-    "social_cost_original_units": 62.05449320037864
+    "deaths_in_period": 10869,
+    "icu_patient_days": 61506,
+    "social_cost_original_units": 61.52076322874597
   },
   "files_sha256": {
     "configuration.json": "deaaf5478a30f4813f9c574397f933968ec2d0e876e19b3ab8405ca5afa45236",
@@ -28,10 +26,7 @@
     "manuscript_daily.csv": "8361d1ac0041baf45dac1999cab0d693061621ec95d34592337229617b6cea0d",
     "manuscript_decisions.csv": "1ff80c3e4b1116f4a6c4e716f6c5abb4529848b5fb8e3df3932328118bedb4b6",
     "simulation_configuration.json": "4c479e6e96b8302bc6ef12e97e71e6fcfb2aacb268bdd6ff368dec69e0d43487",
-    "rl_daily.csv": "29ff344ad721e9037d572b6f1ce47b78ac29412d10924ad3ea90e5f50576563b",
-    "rl_decisions.csv": "5702e6d3c81cccd694cf987e6664d0228522629686027c65e61778ecc9f996f5",
-    "training.log": "d0c4dab4eb7e212a0e5cd25464fb06cf879ab1ee1712bcbf6423154e8cbeb77e",
-    "paper_cases.csv": "f216f721cfe831de416ac92160c05972366afeb1a757af97890d79cc630f7f88"
+    "training.log": "d0c4dab4eb7e212a0e5cd25464fb06cf879ab1ee1712bcbf6423154e8cbeb77e"
   },
   "configuration": "configuration.json",
   "main_seed": 2026,
@@ -48,19 +43,12 @@
   ],
   "reproduction_daily_file": "manuscript_daily.csv",
   "reproduction_policy_file": "manuscript_actions.csv",
-  "reproduction_outcomes": {
-    "deaths_in_period": 10869,
-    "icu_patient_days": 61506,
-    "social_cost_original_units": 61.52076322874597
-  },
   "saved_simulation_configuration": "simulation_configuration.json",
-  "cases_figure_daily_file": "paper_cases.csv",
-  "cases_figure_source": {
-    "file": "rl_daily.csv",
-    "columns": [
-      "reported_cases_simulated_0_39",
-      "reported_cases_simulated_40_59",
-      "reported_cases_simulated_60_plus"
-    ]
+  "training_source_archive": "BE_V13_REAL_PLOT_DATA_20261113_104302.zip",
+  "training_source_directory": "raw/iteration_06",
+  "cases_figure_columns": {
+    "cases_0_39": "reported_cases_simulated_0_39",
+    "cases_40_59": "reported_cases_simulated_40_59",
+    "cases_60_plus": "reported_cases_simulated_60_plus"
   }
 }
