@@ -1,5 +1,5 @@
 """Belgian V7 transmission/clinical kernel, policy-conditioned V18 research simulator.
-Current-time oracle is SIMULATION TRUTH only, never a real-data Bayesian claim.
+Current-time model_assistance is SIMULATION TRUTH only, never a real-data Bayesian claim.
 """
 from __future__ import annotations
 import math,sys
@@ -200,7 +200,7 @@ class Engine:
                       deaths=float(deaths.sum()),icu_patient_days=float(t.x[:,U].sum()),latent_new_infections=float(new_inf.sum()),
                       clinical_model=model_mode)
 
-    def _oracle_metrics(self,b,t):
+    def _model_assistance_metrics(self,b,t):
         w=b.weights;m=[]
         for g in range(3):
             z=b.x[:,g]
@@ -213,8 +213,8 @@ class Engine:
             if abs(w@z[:,S]-t.x[g,S])/self.pop[g]>.0005:m.append('S_age'+str(g))
         return m
 
-    def oracle(self,b,t):
-        why=self._oracle_metrics(b,t)
+    def model_assistance(self,b,t):
+        why=self._model_assistance_metrics(b,t)
         if not why:return b,[]
         z=np.repeat
         return Belief(z(t.x[None,...],b.n,axis=0),z(t.ch[None,...],b.n,axis=0),
@@ -223,7 +223,7 @@ class Engine:
 
     def assimilate_synthetic(self,b,t,y,action,dt,rng,model_mode):
         """PF with synthetic counterfactual Y only. No real observations here.
-        Current-time oracle recovery when PF diverges. Oracle reads ONLY current truth.
+        Current-time model_assistance recovery when PF diverges. Model assistance reads ONLY current truth.
         """
         n=b.n;m=self.model(model_mode)
         b.logq+=rng.normal(0,.1,n)
@@ -241,7 +241,7 @@ class Engine:
             ll=self.nb(y,np.maximum(mu,1e-12),phi).sum(axis=1)
             b.logw,_=self.update_w(b.logw,ll)
         except RuntimeError as exc:
-            b,why=self.oracle(b,t)
+            b,why=self.model_assistance(b,t)
             # If symmetric posterior happens exactly match truth, force reconstruction on numeric failures.
             if not why:
                 b.logq+=0.
@@ -251,7 +251,7 @@ class Engine:
         w=b.weights;ess=1/float(w@w)/n
         if ess<.5:
             ids=self.resample(w,rng);b.resample(ids)
-        b,why=self.oracle(b,t)
+        b,why=self.model_assistance(b,t)
         self.assert_valid_belief(b)
         return b,float(ess),why
 

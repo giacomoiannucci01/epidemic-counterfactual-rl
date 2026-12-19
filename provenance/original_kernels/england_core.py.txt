@@ -344,7 +344,7 @@ def simulate_truth_day(
     is supplied, the hidden world's q for this date is fixed to that externally
     inferred value instead of being advanced by the model random walk.  The
     particle filter and the planning simulator remain unchanged and continue to
-    treat q as latent and stochastic, so the controller is not given oracle
+    treat q as latent and stochastic, so the controller is not given model_assistance
     knowledge of the future historical q path.
 
     A q-random-walk draw is still consumed when ``forced_q`` is supplied.  This

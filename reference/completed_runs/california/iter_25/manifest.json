@@ -20,10 +20,10 @@
   },
   "files_sha256": {
     "comparison_summary.json": "cac5a231756f133d49cab15031dd63c1dc2923df02a9ec865b67fadc06b217ec",
-    "decisions_and_policy_state.csv": "b207410a6d9fced0308388f92d75c548d429debce406dc0c8ca82328ae94c1fa",
+    "decisions_and_policy_state.csv": "339e39c6aaef7ff2acd0e50066cfc6b1808afc3666670a568e2f56ba42e14411",
     "dual_trace.csv": "5a15672b2b3480b62d2cbb780f118899e8a90510cd2e144b8c597a3fdf9a1fed",
     "government_actions.csv": "b5f4637ad4679f823c8f6bd9e294c191f9a925c97e8d419a267f22364c2586bb",
-    "independent_evaluations.json": "6b47bd1ac9fd0b7901e06f6a808edc799a0024a3d01eded507c9c17e98f4a24d",
+    "independent_evaluations.json": "e6e7b943ecabbbd42e066c623ba2f10b27258756f2d8102e3d3026d8ae026229",
     "rl_daily.csv": "2af7ee6530b81df065457cf295443d0f8f0d4f48ddf73e4a43f641263ab53fbd"
   },
   "reproduction_kind": "figures_from_original_outputs",

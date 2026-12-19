@@ -1,17 +1,17 @@
-world,eval_episode,social_cost,lambda,budget_target,oracle_fallbacks,information
-0,0,26.47759300933162,0.8746780334510519,30.0,26,simulation-only fullstate future plus PF current-time oracle
-0,1,32.41736912092248,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time oracle
-0,2,33.75947514586684,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time oracle
-0,3,32.27194666716821,0.8746780334510519,30.0,20,simulation-only fullstate future plus PF current-time oracle
-0,4,28.28681006039237,0.8746780334510519,30.0,26,simulation-only fullstate future plus PF current-time oracle
-0,5,27.015619024308975,0.8746780334510519,30.0,25,simulation-only fullstate future plus PF current-time oracle
-0,6,26.47759300933162,0.8746780334510519,30.0,25,simulation-only fullstate future plus PF current-time oracle
-0,7,32.85439376957444,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time oracle
-0,8,33.671327816035124,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time oracle
-0,9,31.88444459403037,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time oracle
-0,10,32.72799019930344,0.8746780334510519,30.0,20,simulation-only fullstate future plus PF current-time oracle
-0,11,25.15959421152109,0.8746780334510519,30.0,26,simulation-only fullstate future plus PF current-time oracle
-0,12,32.29348946476483,0.8746780334510519,30.0,22,simulation-only fullstate future plus PF current-time oracle
-0,13,33.13227577520287,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time oracle
-0,14,32.93802559096053,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time oracle
-0,15,34.09446877283098,0.8746780334510519,30.0,20,simulation-only fullstate future plus PF current-time oracle
+world,eval_episode,social_cost,lambda,budget_target,model_assistance_fallbacks,information
+0,0,26.47759300933162,0.8746780334510519,30.0,26,simulation-only fullstate future plus PF current-time model_assistance
+0,1,32.41736912092248,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time model_assistance
+0,2,33.75947514586684,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time model_assistance
+0,3,32.27194666716821,0.8746780334510519,30.0,20,simulation-only fullstate future plus PF current-time model_assistance
+0,4,28.28681006039237,0.8746780334510519,30.0,26,simulation-only fullstate future plus PF current-time model_assistance
+0,5,27.015619024308975,0.8746780334510519,30.0,25,simulation-only fullstate future plus PF current-time model_assistance
+0,6,26.47759300933162,0.8746780334510519,30.0,25,simulation-only fullstate future plus PF current-time model_assistance
+0,7,32.85439376957444,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time model_assistance
+0,8,33.671327816035124,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time model_assistance
+0,9,31.88444459403037,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time model_assistance
+0,10,32.72799019930344,0.8746780334510519,30.0,20,simulation-only fullstate future plus PF current-time model_assistance
+0,11,25.15959421152109,0.8746780334510519,30.0,26,simulation-only fullstate future plus PF current-time model_assistance
+0,12,32.29348946476483,0.8746780334510519,30.0,22,simulation-only fullstate future plus PF current-time model_assistance
+0,13,33.13227577520287,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time model_assistance
+0,14,32.93802559096053,0.8746780334510519,30.0,21,simulation-only fullstate future plus PF current-time model_assistance
+0,15,34.09446877283098,0.8746780334510519,30.0,20,simulation-only fullstate future plus PF current-time model_assistance
