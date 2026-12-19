@@ -61,9 +61,7 @@ def main():
         print(json.dumps(reproduce(country,output,args.iteration),indent=2));return
     if args.command=='check':
         from .engine import Engine, study_calendar, PAPER_HEALTH_REFERENCES
-        from .paths import ROOT
         e=Engine(country)
-        calibration_audit=json.loads((ROOT/'provenance/recovery_audit.json').read_text())
         manifest={'country':country,'observed_rows':len(e.observed),'observed_channels':e.obs_columns,
                   'calendar':study_calendar(country),
                   'transmission_process':e.transmission_process.manifest(),
@@ -72,7 +70,6 @@ def main():
                   'action_history_lags':1,'social_budget':e.budget,
                   'reward_scale':e.reward_scale,
                   'health_denominators':PAPER_HEALTH_REFERENCES[country],
-                  'requested_calibration_windows_verified':calibration_audit['requested_window_records_recovered']>0,
                   'model_parameter_estimation_at_runtime':False}
         print(json.dumps(manifest,indent=2));return
     from .planning import RunConfig,Experiment

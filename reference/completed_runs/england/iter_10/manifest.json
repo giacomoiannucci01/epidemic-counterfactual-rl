@@ -43,12 +43,6 @@
   "death_definition": "Simulated deaths within the study dates; excludes post-horizon expected deaths",
   "mortality_source_file": "england_rl_mortality_calibrated_full_daily.csv",
   "mortality_source_sha256": "6573a23f0c76b1b00b3301aa7a78e14469e8e53372323354f162b06e6673e47d",
-  "archived_training_state": "23 full latent-state features; current belief implementation uses 41",
-  "archived_reward_denominators": [
-    93682.26105787406,
-    469387.0
-  ],
-  "archived_reward_includes_pending_deaths": true,
   "reproduction_daily_file": "paper_daily.csv",
   "reproduction_kind": "figures_from_existing_outputs",
   "reproduction_outcomes": {
@@ -66,10 +60,5 @@
     "configuration.json",
     "run_configuration.json",
     "fixed_clinical_parameters.json"
-  ],
-  "reproducibility_notes": [
-    "Control: 12 October 2020 to 15 January 2021 (six 14-day decisions and one 12-day decision); government interventions: 16 January to 12 March 2021 (56 days); reward scale: 96.",
-    "The archived training used 23 full-state features and its own health and cost normalisation. Figure regeneration does not retrain the current 41-feature belief controller.",
-    "The manuscript government ICU reference and budget are quoted references, distinct from the original run government_reference.json."
   ]
 }

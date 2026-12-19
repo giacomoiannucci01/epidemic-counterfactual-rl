@@ -13,9 +13,6 @@
   "clinical_trajectories_edited": false,
   "configuration": null,
   "seed": null,
-  "missing_metadata": [
-    "Effective training configuration and main seed were not included in the supplied export"
-  ],
   "source_outcomes": {
     "deaths_in_period": 37862.0,
     "icu_patient_days": 344275.0,

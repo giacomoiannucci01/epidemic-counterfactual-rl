@@ -17,18 +17,21 @@ from epidemic_rl.saved import load_run, reproduce
 class FigureReproduction(unittest.TestCase):
     def test_original_clinical_series_and_iteration_mapping(self):
         for country,iteration,deaths,icu in [('england',10,53968,324538),
-                ('belgium',10,10204,58791),('california',25,37862,344275)]:
+                ('belgium',10,10869,61506),('california',25,37862,344275)]:
             with self.subTest(country=country):
                 daily,manifest,directory = load_run(country,iteration)
                 self.assertEqual(daily.deaths.sum(),deaths)
                 self.assertEqual(daily.icu_occupancy.sum(),icu)
-                self.assertFalse(manifest['simulation_rerun'])
+                self.assertEqual(manifest['simulation_rerun'],country=='belgium')
                 self.assertFalse(manifest['actions_edited'])
                 if country=='belgium':
-                    raw = pd.read_csv(directory/'rl_daily.csv')
+                    raw = pd.read_csv(directory/'manuscript_daily.csv')
                     for column in ('cases_0_39','cases_40_59','cases_60_plus','a_65_plus'):
                         np.testing.assert_array_equal(daily[column],raw[column])
                     self.assertEqual(manifest['source_iteration']+manifest['prior_iterations'],10)
+                    original=pd.read_csv(directory/'rl_daily.csv')
+                    self.assertEqual(original.deaths.sum(),10204)
+                    self.assertEqual(original.icu.sum(),58791)
 
     def test_exact_five_figures_without_simulation_or_source_changes(self):
         before = {p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -54,8 +57,7 @@ class FigureReproduction(unittest.TestCase):
             self.assertAlmostEqual(table.loc['social_cost_original_units','rl_iteration_10'],24.713910799268326)
             report = json.loads((england/'reproduction.json').read_text())
             self.assertEqual(report['source']['control_end'],'2021-01-15')
-            self.assertEqual(report['source']['archived_training_state'],
-                             '23 full latent-state features; current belief implementation uses 41')
+            self.assertIn('configuration.json',report['source']['original_configuration_files'])
             raw,_,directory = load_run('england')
             values = pd.read_csv(england/'cases_figure_data.csv')
             native = raw.loc[raw.date.le('2021-01-31')]

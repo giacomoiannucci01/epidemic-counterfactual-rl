@@ -1,0 +1,16 @@
+{
+  "particles": 5000,
+  "initial_filter_seed": 2026,
+  "deployment_seed": 52027,
+  "tail_seed": 504140,
+  "decision_rng_seed_sequence": ["deployment_seed", "zero_based_decision", 4131],
+  "control_start": "2020-10-12",
+  "control_end": "2021-01-15",
+  "decision_lengths": [14, 14, 14, 14, 14, 14, 12],
+  "tail_start": "2021-01-16",
+  "study_end": "2021-03-12",
+  "clinical_update_from": "2020-12-01",
+  "q_source": "data/belgium/scenario_q.csv",
+  "numpy": "1.26.4",
+  "scipy": "1.12.0"
+}

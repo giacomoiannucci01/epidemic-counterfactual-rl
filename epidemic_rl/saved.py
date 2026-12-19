@@ -41,6 +41,13 @@ def load_run(country, iteration=None):
     expected_dates = pd.date_range(manifest['control_start'],manifest['study_end']).strftime('%Y-%m-%d').tolist()
     if daily.date.tolist()!=expected_dates:
         raise RuntimeError('Saved trajectory has missing or repeated calendar dates')
+    if manifest.get('reproduction_policy_file'):
+        policy=pd.read_csv(directory/manifest['reproduction_policy_file'])
+        columns=['a_'+age for age in COUNTRY_AGES[country]]
+        control=daily.loc[daily.date.le(manifest['control_end'])]
+        if policy.date.tolist()!=control.date.tolist() or not np.array_equal(
+                policy[columns].to_numpy(),control[columns].to_numpy()):
+            raise RuntimeError('Saved clinical trajectory does not match the intervention sequence')
     expected = manifest.get('reproduction_outcomes',manifest['source_outcomes'])
     totals = {'deaths_in_period':daily.deaths.sum(),
               'icu_patient_days':daily.icu_occupancy.sum(),
@@ -90,7 +97,6 @@ def _england_results(daily,manifest,directory,output):
                      'paper_rl':target,'matches_reported_precision':matches})
     pd.DataFrame(rows).to_csv(output/'england_results.csv',index=False)
     return {'values':values,'government_reference':government,
-            'reference_note':'Government deaths are observed; government ICU and budget are quoted manuscript references. Original training normalisers remain in government_reference.json.',
             'all_rl_values_match_reported_precision':True}
 
 

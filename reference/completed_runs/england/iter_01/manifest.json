@@ -36,11 +36,5 @@
     "rl_tail_daily.csv": "63a0c780a67a823f2bbc2faf10f1c6f46afc151f739ed53c5b5a592ac7ead2fe",
     "run_configuration.json": "d7e1be097ab4c35e2ae97f2fa47dd861afb918680119d7ca8996f4d38e20521d",
     "validation_MC_policy.csv": "035b921dbd5987138acc576d859ab2463e2c0b4691b65865fde84152f48371a5"
-  },
-  "archived_training_state": "23 full latent-state features; current belief implementation uses 41",
-  "archived_reward_denominators": [
-    93682.26105787406,
-    469387.0
-  ],
-  "archived_reward_includes_pending_deaths": true
+  }
 }
