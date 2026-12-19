@@ -7,11 +7,11 @@
   "source_archive": "BE_V13_REAL_PLOT_DATA_20261113_104302.zip",
   "source_directory": "raw/iteration_06",
   "control_start": "2020-10-12",
-  "control_end": "2021-01-17",
+  "control_end": "2021-01-15",
   "study_end": "2021-03-12",
   "lambda": 1.701171352026298,
   "clinical_trajectories_edited": false,
-  "simulation_rerun": true,
+  "simulation_rerun": false,
   "seed_source": "First saved evaluation seed minus 90001, the offset in the archived runner",
   "source_outcomes": {
     "deaths_in_period": 10204.0,
@@ -19,14 +19,11 @@
     "social_cost_original_units": 62.05449320037864
   },
   "files_sha256": {
-    "analysis_daily.csv": "8f07afc212ba304263822f7dbf70bc91aba72078f5351eba074af9d3659b63dd",
     "configuration.json": "deaaf5478a30f4813f9c574397f933968ec2d0e876e19b3ab8405ca5afa45236",
     "dual_trace.csv": "6b740e9cee5cc151fce2d0eb069c255dd9c5bb153df413104ac43d3237e9117e",
     "dual_trace_global.csv": "d5de35fc645ec934aeafed846870305bf95c90df7671c2e4637dad7d58f7f60b",
     "government_actions.csv": "d4acbe9bef6f22aff81f0cd315d8bacb7755d42b62a84375c5f4fc7d8a4c98da",
     "independent_evaluations.json": "7ea9aa3bd671f4893498cfa6f3eb366d053e38188db5ca25b031664dc04e4136",
-    "policy_actions.csv": "bcd25e9d680955abdfef41665ac19525906502f9ca52332b10250033dd4ce323",
-    "policy_evaluation.json": "89a5f500b1e6b6685a99854be3c66d8b1e0e1252f6efd4cc7421d8380e583918",
     "rl_daily.csv": "29ff344ad721e9037d572b6f1ce47b78ac29412d10924ad3ea90e5f50576563b",
     "rl_decisions.csv": "5702e6d3c81cccd694cf987e6664d0228522629686027c65e61778ecc9f996f5",
     "training.log": "d0c4dab4eb7e212a0e5cd25464fb06cf879ab1ee1712bcbf6423154e8cbeb77e"
@@ -38,35 +35,11 @@
     19067.41707002706,
     95036.83333333333
   ],
-  "policy_actions_source": "Supplied action sequence",
-  "archived_control_end": "2021-01-15",
-  "analysis_daily_file": "analysis_daily.csv",
-  "analysis_kind": "fixed_policy_replay",
-  "matches_current_training_protocol": false,
   "death_definition": "Simulated deaths within the study dates; excludes post-horizon expected deaths",
-  "analysis_outcomes": {
-    "deaths_in_period": 38691,
-    "icu_patient_days": 261436,
-    "social_cost_original_units": 61.83450368392641
-  },
-  "analysis_replicate": 0,
-  "analysis_seed": 2026,
-  "analysis_particles": 5000,
-  "archived_closed_loop_expected_cost": 62.80708012963131,
-  "archived_closed_loop_meets_budget": false,
-  "archived_reward_denominators": [
-    19067.41707002706,
-    95036.83333333333
-  ],
-  "archived_reward_includes_pending_deaths": true,
-  "replay_configuration": {
-    "seed": 2026,
-    "particles": 5000,
-    "evaluations": 16,
-    "control_days": 98,
-    "model_assistance": true,
-    "transmission": "common/centred-age log random walk",
-    "new_training_performed": false,
-    "new_parameter_estimation_performed": false
-  }
+  "actions_edited": false,
+  "reproduction_kind": "figures_from_original_outputs",
+  "plot_end": "2021-01-31",
+  "manuscript_figure_files": [
+    "cases_by_age"
+  ]
 }

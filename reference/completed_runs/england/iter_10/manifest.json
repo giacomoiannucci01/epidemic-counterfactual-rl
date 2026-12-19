@@ -12,7 +12,7 @@
   "simulation_rerun": false,
   "actions_edited": false,
   "clinical_trajectories_edited": false,
-  "mortality_values": "Previously estimated mortality probabilities; existing conditional binomial mortality series",
+  "mortality_values": "Existing calibrated mortality export copied byte-for-byte; no new mortality sampling or scaling",
   "configuration": "configuration.json plus run_configuration.json runtime overrides",
   "seed_source": "configuration.json: seeds; original per-replicate seeds retained in validation_MC_policy.csv",
   "source_outcomes": {
@@ -23,7 +23,6 @@
     "post_tail_pending_deaths": 1125.2194349773004
   },
   "files_sha256": {
-    "analysis_daily.csv": "fcf0e5894c11c69f7c6a7636465aa33a0abc4835de65fa2b4776e70ab599ca66",
     "configuration.json": "307909790d6b20d5e312cdbf7d5c7f230b0793b15a7308c30b216c39304d7a99",
     "dual_trace.csv": "25afcdaab0be55512008344ecea15123bcc99f7a3b4de7b2fdeed1de10c2e8cd",
     "fixed_clinical_parameters.json": "e2f3c27a41ef78fbf38c5372db70fff69630a9f746b478d9a22921f1a0b87a8a",
@@ -31,7 +30,9 @@
     "government_reference.json": "b0dcc27b0b870b58b6dd151746b3ae538cdb593da3a7c2373348eb22ce4c68f5",
     "government_summary.json": "b0fd3f83c939eb7fd4bac1f03deb68af0f7d56121669790a9c8d3cae7835af90",
     "government_tail_daily.csv": "3f69e91348deb4c1ad11eac30ffca6dd9691a02c34ef750ca2cf67c1592de783",
+    "manuscript_reference.json": "b9639b4d6fadc708d847b4d180e81879b67be44ff311887208dad0f4e0f1a24e",
     "mortality_provenance.json": "fe841cf6e1ff400582e04e5a987a9b1da2af0920502f5b20cb80ed862a314ff0",
+    "paper_daily.csv": "6573a23f0c76b1b00b3301aa7a78e14469e8e53372323354f162b06e6673e47d",
     "rl_daily.csv": "46f58bb5df3d9c19fbce287560d842e357b3805bfc68750323fad57c548cfb3f",
     "rl_decisions.csv": "f08827b353ebda9b57a9603d13a4f7f4bf9c16d2ddd6fdca388d279f4c5cbb60",
     "rl_summary.json": "865709944765c32eff2668ab2b561a6d9e388f798e2e1ab40c76470371314582",
@@ -39,21 +40,36 @@
     "run_configuration.json": "d7e1be097ab4c35e2ae97f2fa47dd861afb918680119d7ca8996f4d38e20521d",
     "validation_MC_policy.csv": "391a441366011af7823873c88ff7f8b298f1acdcbd58a3346fdfad8d2d1eef49"
   },
-  "analysis_daily_file": "analysis_daily.csv",
-  "analysis_kind": "archived_policy_fixed_mortality",
-  "matches_current_training_protocol": false,
   "death_definition": "Simulated deaths within the study dates; excludes post-horizon expected deaths",
   "mortality_source_file": "england_rl_mortality_calibrated_full_daily.csv",
   "mortality_source_sha256": "6573a23f0c76b1b00b3301aa7a78e14469e8e53372323354f162b06e6673e47d",
-  "analysis_outcomes": {
-    "deaths_in_period": 53968,
-    "icu_patient_days": 324538,
-    "social_cost_original_units": 24.713910799268326
-  },
   "archived_training_state": "23 full latent-state features; current belief implementation uses 41",
   "archived_reward_denominators": [
     93682.26105787406,
     469387.0
   ],
-  "archived_reward_includes_pending_deaths": true
+  "archived_reward_includes_pending_deaths": true,
+  "reproduction_daily_file": "paper_daily.csv",
+  "reproduction_kind": "figures_from_existing_outputs",
+  "reproduction_outcomes": {
+    "deaths_in_period": 53968,
+    "icu_patient_days": 324538,
+    "social_cost_original_units": 24.713910799268326
+  },
+  "manuscript_figure_files": [
+    "england_iter10_actions_corrected",
+    "england_iter10_cases_RL_vs_real",
+    "england_iter10_mv_RL_vs_real"
+  ],
+  "plot_end": "2021-01-31",
+  "original_configuration_files": [
+    "configuration.json",
+    "run_configuration.json",
+    "fixed_clinical_parameters.json"
+  ],
+  "reproducibility_notes": [
+    "Original intervention period ends 15 January (96 days); the manuscript describes 17 January (98 days). Saved actions are not extended.",
+    "The archived training used 23 full-state features and its own health and cost normalisation. Figure regeneration does not retrain the current 41-feature belief controller.",
+    "The manuscript government ICU reference and budget are quoted references, distinct from the original run government_reference.json."
+  ]
 }

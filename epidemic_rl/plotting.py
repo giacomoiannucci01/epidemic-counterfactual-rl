@@ -27,29 +27,6 @@ def save(fig, output, name):
     plt.close(fig)
 
 
-def historical_cases(predictions, country, case_ages, scores, output):
-    fig, axes = plt.subplots(3, 1, figsize=(10.5, 9), sharex=True)
-    for age, color, ax in zip(case_ages, COLORS, axes):
-        d = predictions.loc[predictions.stream.eq("cases_"+age)]
-        dt = pd.to_datetime(d.date)
-        ax.fill_between(dt, d.lower_95, d.upper_95, color=color, alpha=.18, label="95% predictive interval")
-        ax.plot(dt, d.predictive_mean, color=color, lw=1.9, label="Mean of predictive distribution")
-        ax.scatter(dt, d.observed, s=10, color="#44515B", alpha=.7, label="Real data", zorder=4)
-        s = scores.loc[scores.stream.eq("cases_"+age)].iloc[0]
-        label = age.replace("_plus", "+").replace("_", "–")
-        ax.set_title(label, loc="left", color=color)
-        ax.text(.985, .92, f"WAPE {s.wape_percent:.1f}% | Coverage {s.coverage_95_percent:.1f}%",
-                transform=ax.transAxes, ha="right", fontsize=9)
-        ax.set_ylabel("Cases / day"); style(ax)
-    fig.suptitle(f"{country.title()} — Historical particle-filter fit", fontsize=16, y=.99)
-    fig.text(.5, .95, "12 Oct 2020 – 31 Jan 2021 | Rolling one-day-ahead comparison", ha="center")
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(.5,.93), ncol=3, frameon=False)
-    axes[-1].set_xlabel("Date")
-    fig.subplots_adjust(top=.85, bottom=.08, left=.1, right=.98, hspace=.3)
-    save(fig, output, "cases_model_fit_by_age")
-
-
 def state_uncertainty(states, country, output, run_label=None):
     states = states.copy(); dates = pd.to_datetime(states.date)
     compartments = ("S", "E1", "E2", "I1", "I2", "H", "U", "R")
@@ -70,7 +47,7 @@ def state_uncertainty(states, country, output, run_label=None):
         save(fig, output, f"state_uncertainty_{age}")
 
 
-def counterfactual(country, rl, observed, output, *, plot_end="2021-01-31", case_label="RL counterfactual", run_label=None):
+def cases_figure(country, rl, observed, output, *, plot_end="2021-01-31", case_label="RL counterfactual", run_label=None, name="cases_real_vs_rl_by_age"):
     """Observed reporting ages are kept in their native bands."""
     rl = rl.copy(); observed = observed.copy()
     rl["date"] = pd.to_datetime(rl.date); observed["date"] = pd.to_datetime(observed.date)
@@ -83,13 +60,20 @@ def counterfactual(country, rl, observed, output, *, plot_end="2021-01-31", case
     for age, color, ax in zip(ages,COLORS,axes):
         ax.plot(r.date,r["cases_"+age],color=color,lw=1.8,label=case_label)
         ax.scatter(o.date,o["cases_"+age],s=12,color=color,alpha=.65,label="Real data")
-        ax.set_title(age,loc="left",color=color);ax.set_ylabel("Cases / day");style(ax)
+        ax.set_title(age.replace('_plus','+').replace('_','–'),loc="left",color=color);ax.set_ylabel("Cases / day");style(ax)
     fig.suptitle(country.title()+" — Real cases versus RL counterfactual",fontsize=15,y=.985)
     if run_label:
-        fig.text(.5,.915,run_label,ha='center',fontsize=9)
+        fig.text(.5,.905,run_label,ha='center',fontsize=9)
     handles,labels=axes[0].get_legend_handles_labels();fig.legend(handles,labels,loc="upper center",ncol=2,bbox_to_anchor=(.5,.95),frameon=False)
-    axes[-1].set_xlabel("Date");fig.subplots_adjust(top=.87,hspace=.3)
-    save(fig,output,"cases_real_vs_rl_by_age")
+    axes[-1].set_xlabel("Date");fig.subplots_adjust(top=.85,hspace=.3)
+    save(fig,output,name)
+
+
+def occupancy_figure(country, rl, observed, output, *, plot_end="2021-01-31", run_label=None, name=None):
+    rl=rl.copy();observed=observed.copy()
+    rl['date']=pd.to_datetime(rl.date);observed['date']=pd.to_datetime(observed.date)
+    r=rl.loc[rl.date.le(pd.Timestamp(plot_end))]
+    o=observed.loc[observed.date.between(r.date.min(),r.date.max())]
     stock = "mv_beds_all_ages" if country=="england" else "icu_occupied_total"
     fig,ax=plt.subplots(figsize=(10.5,4.8))
     simulated_stock = r[stock] if country=='england' else r['icu_occupancy']
@@ -99,7 +83,12 @@ def counterfactual(country, rl, observed, output, *, plot_end="2021-01-31", case
     ax.set_ylabel("Patients / occupied beds");ax.set_xlabel("Date");style(ax);ax.legend(frameon=False)
     if run_label:
         fig.suptitle(run_label,fontsize=9)
-    fig.tight_layout();save(fig,output,"ventilation_real_vs_rl" if country=='england' else "icu_real_vs_rl")
+    fig.tight_layout();save(fig,output,name or ("ventilation_real_vs_rl" if country=='england' else "icu_real_vs_rl"))
+
+
+def counterfactual(country, rl, observed, output, *, plot_end="2021-01-31", run_label=None):
+    cases_figure(country,rl,observed,output,plot_end=plot_end,run_label=run_label)
+    occupancy_figure(country,rl,observed,output,plot_end=plot_end,run_label=run_label)
 
 
 def deaths_figure(country, rl, observed, output, *, display_aligned=False, name='deaths_real_vs_rl', run_label=None):
@@ -114,10 +103,8 @@ def deaths_figure(country, rl, observed, output, *, display_aligned=False, name=
     style(ax);ax.legend(frameon=False);fig.tight_layout();save(fig,output,name)
 
 
-def policy_figures(country, rl, government, output, summary, run_label=None):
-    """Actions and budget evolution through this run's recorded control end."""
-    # Older saved runs predate the calendar field and ended on 15 January.
-    control_end=summary.get('calendar',{}).get('control_end','2021-01-15')
+def actions_figure(country, rl, government, output, *, control_end, run_label=None, name='actions_government_vs_rl'):
+    """Draw saved interventions through their recorded control end."""
     r=rl.loc[rl.date.le(control_end)].copy()
     g=government.loc[government.date.le(control_end)].copy()
     from .engine import COUNTRY_AGES
@@ -129,11 +116,19 @@ def policy_figures(country, rl, government, output, summary, run_label=None):
         ax.set_title(age.replace('_plus','+').replace('_','–'),loc='left',color=color)
         ax.set_ylabel('Contact multiplier');style(ax);ax.set_ylim(0,1.05)
     fig.suptitle(country.title()+' — Actions',y=.985)
-    if run_label:fig.text(.5,.915,run_label,ha='center',fontsize=9)
+    if run_label:fig.text(.5,.905,run_label,ha='center',fontsize=9)
     handles,labels=axes[0].get_legend_handles_labels()
     fig.legend(handles,labels,ncol=2,loc='upper center',bbox_to_anchor=(.5,.95),frameon=False)
-    axes[-1].set_xlabel('Date');fig.subplots_adjust(top=.87,hspace=.3)
-    save(fig,output,'actions_government_vs_rl')
+    axes[-1].set_xlabel('Date');fig.subplots_adjust(top=.85,hspace=.3)
+    save(fig,output,name)
+
+
+def policy_figures(country, rl, government, output, summary, run_label=None):
+    """Actions and budget evolution through this run's recorded control end."""
+    control_end=summary.get('calendar',{}).get('control_end','2021-01-15')
+    actions_figure(country,rl,government,output,control_end=control_end,run_label=run_label)
+    r=rl.loc[rl.date.le(control_end)].copy()
+    g=government.loc[government.date.le(control_end)].copy()
     budget=float(summary['social_budget'])
     ref=summary['government_reference'];alpha=summary['config']['alpha']
     dr,ur=summary.get('health_denominators',

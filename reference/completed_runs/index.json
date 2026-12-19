@@ -1,10 +1,12 @@
 {
   "england": {
     "available_iterations": [
-      1,
       10
     ],
-    "default_iteration": 10
+    "default_iteration": 10,
+    "other_archived_iterations": [
+      1
+    ]
   },
   "california": {
     "available_iterations": [

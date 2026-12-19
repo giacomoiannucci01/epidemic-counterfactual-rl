@@ -5,7 +5,6 @@ import unittest
 import numpy as np
 
 from epidemic_rl.engine import Engine, I1, I2, S
-from legacy.england_fit import reproduce as historical
 
 
 class InfectionForce(unittest.TestCase):
@@ -26,14 +25,5 @@ class InfectionForce(unittest.TestCase):
                                                rtol=1e-14,atol=0)
                     self.assertFalse(hasattr(model,'transmission_scale'))
                     self.assertNotIn('transmission_scale',model.to_dict())
-
-    def test_historical_fit_transition_already_uses_q_without_extra_factor(self):
-        for values in (historical.INITIAL_MODEL_PARAMETERS,historical.UPDATED_MODEL_PARAMETERS):
-            model=historical.Model.from_dict(values)
-            x=np.array(historical.INITIAL_PRIOR['mean_x'])[None,:,:]
-            force=model.q*((x[:,:,I1]+model.xi*x[:,:,I2])/model.population @ model.contact_matrix.T)
-            _,infections,_=historical.advance(x,model,rng=None)
-            np.testing.assert_array_equal(infections,x[:,:,S]*(-np.expm1(-force)))
-
 
 if __name__=='__main__':unittest.main()

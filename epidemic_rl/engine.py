@@ -18,7 +18,7 @@ import pandas as pd
 from scipy.special import expit, logit, logsumexp
 from scipy.stats import norm
 
-from legacy.england_fit.reproduce import Model, initial_cloud, nb_logpmf, shift_history
+from .model import Model, initial_cloud, nb_logpmf, shift_history
 from .paths import ROOT
 from .transmission import TransmissionProcess
 
@@ -183,9 +183,6 @@ class Engine:
         self.data_dir = ROOT / "data" / country
         self.observed = pd.read_csv(self.data_dir / "pf_observations.csv", parse_dates=["date"]).set_index("date")
         self.gov = pd.read_csv(self.data_dir / "government_actions.csv", parse_dates=["date"]).set_index("date")
-        scenario_path = self.data_dir / "scenario_q.csv"
-        self.scenario_q = (pd.read_csv(scenario_path, parse_dates=["date"]).set_index("date")
-                           if scenario_path.exists() else pd.DataFrame())
         if country == "england":
             self.home = np.asarray(self.params.HOUSEHOLD_SHARE) * self.base.contact_matrix
             self.nonhome = self.base.contact_matrix - self.home
@@ -319,15 +316,13 @@ class Engine:
         infectious = (b.x[:, :, I1] + model.xi*b.x[:, :, I2])/self.population
         return np.exp(b.logq) * (infectious @ self.contacts(action, dt).T)
 
-    def predict(self, b, action, dt, rng, *, scenario=False):
+    def predict(self, b, action, dt, rng):
         # A point correction is valid only at its current time, not tomorrow.
         b.assisted_state = None
         model = self.model(dt)
         self.transmission_process.advance(b.logq, rng)
         if self.country == "england":
             b.zrho += rng.normal(0, self.rho_sd, size=b.n)
-        if scenario and pd.Timestamp(dt) in self.scenario_q.index:
-            b.logq[:] = np.log(self.scenario_q.loc[pd.Timestamp(dt)].to_numpy(float))
         # Gaussian log innovations are not clipped to fitting bounds.
         if not np.isfinite(b.logq).all():
             raise RuntimeError("Nonfinite transmission process")
@@ -479,11 +474,11 @@ class Engine:
         belief.assisted_state.assisted_state = None
 
     def step_with_filter(self, truth, belief, action, dt, rng_truth, rng_pf,
-                         *, phase="deployment", model_assistance=True, scenario=False):
+                         *, phase="deployment", model_assistance=True):
         # Fixed daily seed consumption keeps paired transmission and reporting
         # streams aligned even when different actions change binomial draws.
         transition_seed, observation_seed = rng_truth.integers(0, 2**63-1, size=2)
-        metrics = self.predict(truth, action, dt, np.random.default_rng(transition_seed), scenario=scenario)
+        metrics = self.predict(truth, action, dt, np.random.default_rng(transition_seed))
         y = self.draw_observations(truth, dt, np.random.default_rng(observation_seed))[0]
         self.condition_observation_states(truth, y, dt)
         self.predict(belief, action, dt, rng_pf)

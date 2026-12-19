@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "epidemic-counterfactual-rl"
-version = "0.2.1"
+version = "0.3.0"
 description = "Particle-filtered epidemic counterfactual RL for England, Belgium and California"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -16,7 +16,7 @@ dependencies = ["numpy", "scipy", "pandas", "matplotlib", "torch", "Pillow"]
 epidemic-rl = "epidemic_rl.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["epidemic_rl*", "legacy*"]
+include = ["epidemic_rl*"]
 
 [tool.setuptools.data-files]
 "share/epidemic-counterfactual-rl/data/england" = ["data/england/*.csv", "data/england/*.xlsx"]
@@ -27,10 +27,8 @@ include = ["epidemic_rl*", "legacy*"]
 "share/epidemic-counterfactual-rl/reference/completed_runs/england/iter_10" = ["reference/completed_runs/england/iter_10/*.csv", "reference/completed_runs/england/iter_10/*.json"]
 "share/epidemic-counterfactual-rl/reference/completed_runs/belgium/iter_10" = ["reference/completed_runs/belgium/iter_10/*.csv", "reference/completed_runs/belgium/iter_10/*.json", "reference/completed_runs/belgium/iter_10/*.log"]
 "share/epidemic-counterfactual-rl/reference/completed_runs/california/iter_25" = ["reference/completed_runs/california/iter_25/*.csv", "reference/completed_runs/california/iter_25/*.json"]
-"share/epidemic-counterfactual-rl/legacy/england_fit/reference" = ["legacy/england_fit/reference/*.csv"]
 "share/epidemic-counterfactual-rl/provenance" = ["provenance/*.json"]
 "share/epidemic-counterfactual-rl/provenance/california" = ["provenance/california/*.json"]
-"share/epidemic-counterfactual-rl/provenance/archive" = ["provenance/archive/*.json"]
 "share/epidemic-counterfactual-rl/provenance/original_kernels" = ["provenance/original_kernels/*.txt"]
 "share/epidemic-counterfactual-rl" = ["CITATION.cff", "CITATION.bib", "DATA_SOURCES.md", "RECOVERED_RESULTS.md", "NOTICE"]
 

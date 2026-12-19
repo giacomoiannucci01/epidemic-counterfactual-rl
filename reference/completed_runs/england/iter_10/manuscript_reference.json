@@ -1,0 +1,24 @@
+{
+  "source": "main_review.tex, tab:eng_policy_comparison, iteration 10",
+  "alpha": 0.5,
+  "lambda_display": 0.875,
+  "government": {
+    "deaths_in_period": 72856,
+    "icu_patient_days": 468700,
+    "social_cost_original_units": 25.0645
+  },
+  "rl": {
+    "deaths_in_period": 53968,
+    "icu_patient_days": 324538,
+    "social_cost_original_units": 24.7139,
+    "normalised_health_burden": 0.717,
+    "reward_over_c": -1.579
+  },
+  "reported_decimal_places": {
+    "deaths_in_period": 0,
+    "icu_patient_days": 0,
+    "social_cost_original_units": 4,
+    "normalised_health_burden": 3,
+    "reward_over_c": 3
+  }
+}

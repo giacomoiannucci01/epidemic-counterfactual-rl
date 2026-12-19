@@ -119,11 +119,9 @@
     "local_iteration": 6,
     "prior_iterations": 4,
     "main_seed": 2026,
-    "policy_source": "reference/completed_runs/belgium/iter_10/policy_actions.csv",
     "archived_closed_loop_expected_cost": 62.80708012963131,
     "archived_closed_loop_meets_budget": false,
-    "fixed_policy_98_day_cost": 61.83450368392643,
-    "fixed_policy_98_day_meets_budget": false
+    "case_figure_source": "reference/completed_runs/belgium/iter_10/rl_daily.csv"
   },
   "missing_sources": [
     "Calibrations independently documenting the newly requested fitting windows",
@@ -135,9 +133,5 @@
   "calibration_files_checked": 158,
   "requested_window_records_recovered": 0,
   "archived_results_are_outputs_of_current_belief_controller": false,
-  "historical_belgium_replay_check": {
-    "original_trajectory_reproduced": false,
-    "reason": "Recovered kernels and root candidates did not reproduce the archived daily outcomes",
-    "substituted_for_archived_results": false
-  }
+  "quick_reproduction": "Existing exports only; no training, simulation, fitting, action changes or seed search"
 }

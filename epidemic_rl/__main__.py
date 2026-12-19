@@ -11,9 +11,9 @@ def country_name(value):
 
 def parser():
     p=argparse.ArgumentParser(description="Particle-filtered epidemic counterfactuals: England, Belgium or California")
-    p.add_argument('command',choices=['check','run','plot-run','reproduce-saved','evaluate-policy'])
-    p.add_argument('--country',choices=['england','uk','belgium','be','california','ca'],required=True,
-                   help='uk is an alias for England data; this is not a UK-wide dataset')
+    p.add_argument('command',choices=['check','run','plot-run','reproduce-saved'])
+    p.add_argument('--country',choices=['england','uk','belgium','be','california','ca'],
+                   help='Required except for reproduce-saved, which defaults to all three countries')
     p.add_argument('--output',type=Path)
     p.add_argument('--profile',choices=['smoke','parallel-smoke','research'],default='smoke')
     p.add_argument('--particles',type=int)
@@ -41,7 +41,17 @@ def parser():
 
 
 def main():
-    args=parser().parse_args();country=country_name(args.country)
+    cli=parser();args=cli.parse_args()
+    if args.country is None and args.command!='reproduce-saved':
+        cli.error('--country is required for this command')
+    if args.country is None and args.iteration is not None:
+        cli.error('--iteration requires an explicit --country')
+    country=country_name(args.country)
+    if args.command=='reproduce-saved' and country is None:
+        from .saved import reproduce
+        output=(args.output or Path.cwd()/'outputs'/'paper').resolve()
+        results={name:reproduce(name,output/name) for name in ('england','belgium','california')}
+        print(json.dumps(results,indent=2));return
     output=(args.output or Path.cwd()/'outputs'/country/('run' if args.command=='plot-run' else args.command)).resolve()
     if args.command=='plot-run':
         from .plotting import run_figures
@@ -83,9 +93,6 @@ def main():
     if args.episodes_by_decision is not None:config.episodes_by_decision=tuple(args.episodes_by_decision)
     if args.health_references is not None:config.health_references=tuple(args.health_references)
     config.model_assistance=not args.no_model_assistance
-    if args.command=='evaluate-policy':
-        from .saved import evaluate_policy
-        print(json.dumps(evaluate_policy(country,output,config,args.iteration),indent=2));return
     Experiment(country,config,output).run()
     totals=run_figures(country,output)
     print(json.dumps(totals,indent=2));print('Run outputs:',output)

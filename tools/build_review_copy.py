@@ -12,7 +12,7 @@ def build(output):
     root = Path(__file__).resolve().parents[1]
     names = subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard'],
                                      cwd=root,text=True).splitlines()
-    allowed = {'data','epidemic_rl','legacy','tests','reference','provenance'}
+    allowed = {'data','epidemic_rl','tests','reference','provenance'}
     top = {'README.md','RECOVERED_RESULTS.md','DATA_SOURCES.md','NOTICE','LICENSE',
            'CITATION.cff','CITATION.bib','pyproject.toml','requirements.txt'}
     files = {}
@@ -31,7 +31,6 @@ def build(output):
         rel = Path(name)
         if len(rel.parts)>1 and rel.parts[0] not in allowed:continue
         if len(rel.parts)==1 and name not in top:continue
-        if rel.parts[:2] in [('reference','development'),('provenance','archive')]:continue
         if '__pycache__' in rel.parts or path.suffix=='.pyc':continue
         data = path.read_bytes()
         if path.suffix.lower() not in {'.npz','.xlsx','.png','.pdf'}:

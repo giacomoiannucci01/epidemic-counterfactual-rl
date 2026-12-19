@@ -19,5 +19,7 @@
   "V18_ETA_ANNEALED.zip:belief_rl_v13/derived_v13_parameters_and_budget.json": "ed691012c80503164fa417b9462c6b7bafa03cb0fdbc6fe8f59aea9f34d863c9",
   "recovered:v18_regime/calibrations/world_00.json": "e2f3c27a41ef78fbf38c5372db70fff69630a9f746b478d9a22921f1a0b87a8a",
   "recovered:BE_V13_REAL_PLOT_DATA_20261113_104302.zip": "0517212c8ce36cbc89d4f1f1d904b2359ed4666ac19eee495dd8891a5a4be88b",
-  "recovered:V18_ITER01_TO10_ALL_RESULTS.zip": "42bf72cea045bd299e42f31bea1f036faa62093b72bdcb0b18489b3b3d9c1a68"
+  "recovered:V18_ITER01_TO10_ALL_RESULTS.zip": "42bf72cea045bd299e42f31bea1f036faa62093b72bdcb0b18489b3b3d9c1a68",
+  "california_fixed_profile_sha256": "b2280d60ee7e12ceb4be35366fc7801e194357f1d430c56a9e8673d7aa008d8a",
+  "california_parameter_storage": "Literal PROFILE in epidemic_rl/parameters_california.py; identical JSON retained as provenance"
 }

@@ -142,14 +142,14 @@ class Simulation:
         self.role, self.metadata = role, (metadata or {})
 
     def block(self, truth, belief, action, start, duration, rng_t, rng_p,
-              phase="planning", scenario=False, collect=False):
+              phase="planning", collect=False):
         deaths = icu = social = 0.
         rows, states = [], []
         for day in range(duration):
             dt = start+timedelta(days=day)
             truth, belief, y, metrics, diagnostic, triggers = self.engine.step_with_filter(
                 truth, belief, action, dt, rng_t, rng_p, phase=phase,
-                model_assistance=self.config.model_assistance, scenario=scenario)
+                model_assistance=self.config.model_assistance)
             d, u = float(metrics["deaths_total"][0]), float(metrics["icu"][0])
             cost = self.engine.contact_loss(action)*self.engine.cost_scale if dt <= self.engine.control_end else 0.
             deaths += d; icu += u; social += cost
@@ -170,12 +170,12 @@ class Simulation:
                              **{name: float(value) for name, value in zip(self.engine.obs_columns, y)}})
         return truth, belief, deaths, icu, social, rows, states
 
-    def tail(self, truth, belief, rng_t, rng_p, phase="planning", scenario=False, collect=False):
+    def tail(self, truth, belief, rng_t, rng_p, phase="planning", collect=False):
         d = u = 0.; rows, states = [], []
         for timestamp in pd.date_range(self.engine.tail_start, self.engine.end):
             dt = timestamp.date()
             truth, belief, dd, uu, _, r, s = self.block(truth, belief,
-                self.engine.government_action(dt), dt, 1, rng_t, rng_p, phase, scenario, collect)
+                self.engine.government_action(dt), dt, 1, rng_t, rng_p, phase, collect=collect)
             d += dd; u += uu; rows.extend(r); states.extend(s)
         return truth, belief, d, u, rows, states
 
@@ -409,7 +409,7 @@ class Experiment:
                       "worker_pids": {name: [] for name in ("training", "fit", "mc", "evaluation")}}
         self.counters = pickle.loads(pickle.dumps(self.engine.counters)); self.planning_trace = []
         self.code_digest = hashlib.sha256(b"".join((Path(__file__).parent/name).read_bytes() for name in
-            ("planning.py", "parallel.py", "fitted_q.py", "engine.py", "transmission.py", f"parameters_{country}.py"))).hexdigest()
+            ("planning.py", "parallel.py", "fitted_q.py", "engine.py", "model.py", "transmission.py", f"parameters_{country}.py"))).hexdigest()
         input_digest = hashlib.sha256()
         for path in sorted(self.engine.data_dir.glob('*')):
             if path.is_file():

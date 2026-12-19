@@ -28,5 +28,9 @@
     "government_actions.csv": "b5f4637ad4679f823c8f6bd9e294c191f9a925c97e8d419a267f22364c2586bb",
     "independent_evaluations.json": "6b47bd1ac9fd0b7901e06f6a808edc799a0024a3d01eded507c9c17e98f4a24d",
     "rl_daily.csv": "2af7ee6530b81df065457cf295443d0f8f0d4f48ddf73e4a43f641263ab53fbd"
-  }
+  },
+  "reproduction_kind": "figures_from_original_outputs",
+  "manuscript_figure_files": [
+    "california_iter25_actions"
+  ]
 }
