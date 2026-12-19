@@ -50,7 +50,7 @@ INITIAL_MODEL = {'population': [6233349, 3084449, 2204642],
  'delay_hospital': [1.0],
  'xi': 1.0}
 
-# Existing clinical/reporting fit: 3--30 Nov 2020; applied on 1 Dec, including hypothetical future planning dates. q_initial stays at the initial fit value, as in source code.
+# Updated clinical and reporting parameters.
 DECEMBER_MODEL = {'population': [6233349, 3084449, 2204642],
  'contact_matrix': [[9.510386222671904, 2.5046224507055665, 0.7863718719846191],
                     [5.061580155315615, 4.220743728143882, 1.5060557373521124],
@@ -97,7 +97,7 @@ DECEMBER_MODEL = {'population': [6233349, 3084449, 2204642],
  'delay_hospital': [1.0],
  'xi': 1.0}
 
-# Frozen EOD 21 Sep mean-field state from initial fitted model; PF then assimilates only 22 Sep--11 Oct for the initial belief.
+# Initial latent-state prior.
 INITIAL_PRIOR = {'mean_x': [[5760593.091629874,
              11612.47896446608,
              10445.919717666577,
@@ -216,7 +216,7 @@ OBSERVATION_MAPPING = [[0.8815044689459871, 0.0, 0.0],
  [0.11849553105401286, 0.7652793092056313, 0.0],
  [0.0, 0.23472069079436877, 1.0]]
 
-# Frozen reporting weekday factors from 1--21 Sep 2020. ICU stock factor is exactly 1.
+# Fixed reporting weekday factors. ICU stock factor is exactly 1.
 WEEKDAY_FACTORS = [[1.140055503762726, 1.3206366152221103, 1.3459055986923991, 1.0406862100313876, 1.0],
  [1.067080188694359, 1.0003920268120718, 1.0389882045036125, 1.1278164673087665, 1.0],
  [1.2054046504033369, 1.1748065712942348, 1.0389882045036125, 0.9556849183903632, 1.0],

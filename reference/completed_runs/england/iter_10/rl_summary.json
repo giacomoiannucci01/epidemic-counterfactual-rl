@@ -37,7 +37,5 @@
   "information_policy": "Training and MC see simulated latent state; PF+current-time Model assistance on principal trajectory only: NOT real-data implementable",
   "model_assistance_fallback_days": 21,
   "social_cost_original_units": 24.713910799268326,
-  "government_normalized_cost_units": true,
-  "late_calibration_start": "2020-12-15",
-  "late_calibration_end": "2021-01-31"
+  "government_normalized_cost_units": true
 }

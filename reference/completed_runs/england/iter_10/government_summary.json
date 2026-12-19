@@ -30,7 +30,5 @@
   "social_cost_original_units": 23.380684646545987,
   "social_unit_scale": 1.283110415863373,
   "social_budget_units": "government-normalized contact-loss, original government=30",
-  "historical_q_tail_through": "2021-01-31",
-  "late_calibration_start": "2020-12-15",
-  "late_calibration_end": "2021-01-31"
+  "historical_q_tail_through": "2021-01-31"
 }
