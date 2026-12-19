@@ -29,6 +29,7 @@ python -m epidemic_rl run --country england --profile research --output outputs/
 python -m epidemic_rl run --country belgium --profile research --output outputs/belgium/research
 python -m epidemic_rl run --country california --profile research --output outputs/california/research
 ```
+Given the computational cost of training and evaluating the RL policies, each experiment may take several days to complete. The implementation uses parallel processing for training rollouts, network fitting, Monte Carlo action evaluation and independent policy evaluation. Actual execution time depends on the available hardware and number of workers.
 
 Check the full workflow with reduced simulation counts:
 
@@ -38,7 +39,7 @@ python -m epidemic_rl run --country california --profile parallel-smoke --output
 
 Replace `california` with `england` or `belgium` to check the other applications. Research profiles use ten iterations for England and Belgium and 25 for California. Override with `--iterations`; see `--help` for all settings.
 
-Generate the five figures from the saved CSV outputs:
+Generate the five figures presented in the Results section of the paper from the saved CSV outputs:
 
 ```bash
 python -m epidemic_rl reproduce-saved --output outputs/paper
@@ -48,10 +49,10 @@ python -m epidemic_rl reproduce-saved --output outputs/paper
 
 - England and Belgium use six 14-day decisions and one 12-day decision from 12 October 2020 through 15 January 2021, followed by government interventions from 16 January through 12 March (56 days). California uses seven 14-day decisions through 17 January, followed by government interventions from 18 January through 28 February (42 days).
 - All countries use the **same 41-dimensional input**: for each age group, six posterior means followed by six posterior standard deviations for `S`, `E1 + E2`, `I1 + I2`, `H`, `U` and `q`; then the previous three-component action, remaining control time and remaining budget. Compartments are divided by age-group population and transmission by the fixed reference `q0`.
-- Model ages are 0–44, 45–64 and 65+ in England/Belgium; 0–49, 50–64 and 65+ in California. Belgian observations keep their original reporting ages.
+- Model ages are 0–44, 45–64 and 65+ in England/Belgium; 0–49, 50–64 and 65+ in California. 
 - Log transmission follows the same zero-drift common/centered-age random walk in all three applications, with daily SDs 0.10 and 0.08. Synthetic surveillance is assimilated daily within training, action-selection and evaluation rollouts. Initial rollout states are sampled from the full weighted joint posterior.
 - The action space contains the 64 combinations of `(1.0, 0.7, 0.4, 0.2)`. Research training uses three bootstrapped networks with hidden widths 128, 128 and 64, Double-DQN targets, Huber loss, AdamW and undiscounted returns. Each decision retrains on the current belief.
-- Fixed social budgets are **25.0645**, **61.713590902679336** and **44.34727716242544** contact-loss days, respectively. Daily cost is the fraction of population-weighted contacts removed. Independent evaluations drive the Lagrangian multiplier updates.
+- Fixed social budgets are **25.0645**, **61.7136** and **44.3473** contact-loss days, respectively. Daily cost is the fraction of population-weighted contacts removed. Independent evaluations drive the Lagrangian multiplier updates.
 - Fixed parameters are loaded from `epidemic_rl/parameters_*.py`. The clinical update applies from 7 December.
 - Independent RL/government evaluation uses paired initial latent states and common daily random streams. Each arm generates its own epidemic and observations. Reported outcomes are deaths through the study end, ICU patient-days and intervention-period social cost.
 - Reward rescaling is 96 for England/Belgium and 98 for California. Fixed death/ICU-day normalisers are `(72856, 468700)`, `(12324, 95037)` and `(41713, 377985)`, respectively. Government simulations are reported separately; `--health-references DEATHS ICU_DAYS` overrides the fixed pair.
@@ -59,7 +60,7 @@ python -m epidemic_rl reproduce-saved --output outputs/paper
 
 ## Saved results
 
-The quick command reads the bundled CSVs in `reference/completed_runs/` and produces five figures:
+The quick command reads the bundled CSVs in `reference/completed_runs/` and produces the five figures presented in the Results section of the paper:
 
 | Application | Iteration | Figures |
 |---|---:|---|
@@ -75,11 +76,7 @@ England's first-iteration intervention comparison is also available:
 python -m epidemic_rl reproduce-saved --country england --iteration 1 --output outputs/england/iter_01
 ```
 
-All required datasets and fixed parameters are bundled. The commands run after installation without downloading experiment files. The `tools/` directory is optional for both workflows.
-
-## Model assistance
-
-When filtering deviates substantially or its likelihood update fails, model assistance uses the current simulated state to correct the policy point estimate. Particles, weights and standard deviations are retained. Rollout roots still sample the weighted posterior, and corrections expire at the next daily propagation. Events are logged; disable with `--no-model-assistance`.
+All required data and previously estimated model parameters are included in the repository. The commands run after installation without downloading experiment files. The `tools/` directory is optional for both workflows.
 
 ## Outputs
 
