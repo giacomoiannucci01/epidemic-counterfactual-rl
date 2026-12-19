@@ -43,6 +43,9 @@ class FigureReproduction(unittest.TestCase):
                 folder = Path(output)/country
                 folder.mkdir()
                 (folder/'reproduction.json').write_text('{}\n')
+                if country=='england':
+                    for extension in ('png','pdf'):
+                        (folder/f'england_iter10_actions_corrected.{extension}').write_bytes(b'obsolete')
                 self.assertEqual(reproduce(country,folder),folder)
                 self.assertEqual({p.suffix for p in folder.iterdir()},{'.csv','.png','.pdf'})
                 self.assertEqual({p.stem for p in folder.glob('*.png')},set(names))

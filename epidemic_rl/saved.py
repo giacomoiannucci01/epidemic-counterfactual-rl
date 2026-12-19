@@ -129,5 +129,7 @@ def reproduce(country,output,iteration=None):
                          title=f'England · Mechanical-ventilation occupancy · RL iteration {iteration}')
         _plot_data(daily,observed,['mv_beds_all_ages'],manifest['control_start'],plot_end).to_csv(output/'ventilation_figure_data.csv',index=False)
         _england_results(daily,manifest,directory,output)
+        for extension in ('png','pdf'):
+            (output/f'england_iter{iteration:02d}_actions_corrected.{extension}').unlink(missing_ok=True)
     (output/'reproduction.json').unlink(missing_ok=True)
     return output
