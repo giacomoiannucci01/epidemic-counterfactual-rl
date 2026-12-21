@@ -30,7 +30,7 @@ def load_run(country, iteration=None):
     manifest,directory = _saved_source(country,iteration)
     name = manifest.get('reproduction_daily_file','rl_daily.csv')
     daily = pd.read_csv(directory/name)
-    if name=='rl_daily.csv' and (directory/'rl_tail_daily.csv').exists():
+    if name=='rl_daily.csv' and 'rl_tail_daily.csv' in manifest['files_sha256']:
         daily = pd.concat([daily,pd.read_csv(directory/'rl_tail_daily.csv')],ignore_index=True)
     if country=='england':
         daily = daily.rename(columns={'new_deaths_total':'deaths','true_U_total':'icu_occupancy',
@@ -40,7 +40,9 @@ def load_run(country, iteration=None):
         daily['social_cost'] = daily['control_social_cost']
     expected_dates = pd.date_range(manifest['control_start'],manifest['study_end']).strftime('%Y-%m-%d').tolist()
     if daily.date.tolist()!=expected_dates:
-        raise RuntimeError('Saved trajectory has missing or repeated calendar dates')
+        raise RuntimeError(f'Saved {country} iteration {manifest["iteration"]} trajectory has missing or repeated '
+                           f'calendar dates: expected {len(expected_dates)} daily rows from '
+                           f'{expected_dates[0]} through {expected_dates[-1]}, found {len(daily)}')
     if manifest.get('reproduction_policy_file'):
         policy=pd.read_csv(directory/manifest['reproduction_policy_file'])
         columns=['a_'+age for age in COUNTRY_AGES[country]]

@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -15,6 +16,22 @@ from epidemic_rl.saved import load_run, reproduce
 
 
 class FigureReproduction(unittest.TestCase):
+    def test_unlisted_tail_from_an_earlier_extraction_is_ignored(self):
+        expected,manifest,source=load_run('england',10)
+        with tempfile.TemporaryDirectory() as output:
+            reference=Path(output)/'reference/completed_runs'
+            directory=reference/'england/iter_10'
+            shutil.copytree(source,directory)
+            shutil.copy2(ROOT/'reference/completed_runs/index.json',reference/'index.json')
+            old_tail=ROOT/'reference/completed_runs/england/iter_01/rl_tail_daily.csv'
+            shutil.copy2(old_tail,directory/'rl_tail_daily.csv')
+            self.assertNotIn('rl_tail_daily.csv',manifest['files_sha256'])
+            with patch('epidemic_rl.saved.ROOT',Path(output)):
+                actual,_,_=load_run('england',10)
+            pd.testing.assert_frame_equal(actual,expected)
+            self.assertEqual(len(actual),152)
+            self.assertEqual(actual.deaths.sum(),53968)
+
     def test_original_clinical_series_and_iteration_mapping(self):
         for country,iteration,deaths,icu in [('england',10,53968,324538),
                 ('belgium',10,10869,61506),('california',25,37862,344275)]:
