@@ -24,6 +24,14 @@ class FigureReproduction(unittest.TestCase):
                 self.assertEqual(daily.icu_occupancy.sum(),icu)
                 self.assertEqual(manifest['simulation_rerun'],country=='belgium')
                 self.assertFalse(manifest['actions_edited'])
+                if country=='england':
+                    self.assertEqual(manifest['reproduction_daily_file'],'rl_daily.csv')
+                    self.assertEqual(manifest['source_outcomes']['deaths_in_period'],53968)
+                    source=pd.read_csv(directory/'rl_daily.csv')
+                    self.assertEqual(len(source),152)
+                    self.assertEqual(source.new_deaths_total.sum(),53968)
+                    for obsolete in ('paper_daily.csv','rl_tail_daily.csv','rl_summary.json'):
+                        self.assertFalse((directory/obsolete).exists())
                 if country=='belgium':
                     raw = pd.read_csv(directory/'manuscript_daily.csv')
                     for column in ('cases_0_39','cases_40_59','cases_60_plus','a_65_plus'):
@@ -114,7 +122,7 @@ class FigureReproduction(unittest.TestCase):
     def test_source_checksum_failure_prevents_reproduction(self):
         _,manifest,directory = load_run('england')
         modified = dict(manifest)
-        modified['files_sha256'] = {'paper_daily.csv':'0'*64}
+        modified['files_sha256'] = {manifest['reproduction_daily_file']:'0'*64}
         original_read = Path.read_text
         def read(path,*args,**kwargs):
             return json.dumps(modified) if path==directory/'manifest.json' else original_read(path,*args,**kwargs)

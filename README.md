@@ -88,4 +88,4 @@ All required data and previously estimated model parameters are included in the 
 - `iter_XX/decision_YY/`: fitted networks, training checkpoints, Monte Carlo rankings and execution timings.
 - `iter_XX/independent_evaluations.json` and `paired_policy_comparison.json`: independent paired policy outcomes and Monte Carlo uncertainty.
 
-Parameter estimation and initialisation are described in [PARAMETERS.md](PARAMETERS.md). Inputs and their source attribution are documented in [DATA_SOURCES.md](DATA_SOURCES.md). Cite [CITATION.cff](CITATION.cff) and record the commit used for an experiment.
+Parameter estimation and initialisation are described in [PARAMETERS.md](PARAMETERS.md). Inputs and their source attribution are documented in [DATA_SOURCES.md](DATA_SOURCES.md); variable definitions are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md). Cite [CITATION.cff](CITATION.cff) and record the commit used for an experiment.

@@ -1,6 +1,6 @@
 # Data sources
 
-The datasets used by the experiments are included in `data/`. The links below identify their public surveillance and contact-data sources. Both workflows use the bundled inputs; no additional experiment files are required.
+The datasets used by the experiments are included in `data/`. The links below identify their public surveillance and contact-data sources. Column definitions are in [DATA_DICTIONARY.md](DATA_DICTIONARY.md). Both workflows use the bundled inputs; no additional experiment files are required.
 
 | Application | Bundled files | Public sources and channels |
 |---|---|---|
