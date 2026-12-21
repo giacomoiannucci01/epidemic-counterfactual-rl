@@ -9,9 +9,8 @@
   "simulation_rerun": false,
   "actions_edited": false,
   "clinical_trajectories_edited": false,
-  "mortality_values": "Saved training outcomes",
   "configuration": "configuration.json plus run_configuration.json runtime overrides",
-  "seed_source": "configuration.json: seeds; original per-replicate seeds retained in validation_MC_policy.csv",
+  "seed_source": "configuration.json: seeds",
   "source_outcomes": {
     "deaths_in_period": 33864,
     "icu_patient_days": 150432,
@@ -26,7 +25,6 @@
     "rl_summary.json": "d50c7e0653693ce070eb1da20951568d397d4945564690f897975fb13536eb4e",
     "rl_tail_daily.csv": "825e6e5357afaa7289c3e5e60b963f39b6a5a64dad9953b47bdca5602511302d",
     "run_configuration.json": "6678e3443fcf034233a17993745f427862f40ce0fb07685988d88f4fb2eb4920",
-    "validation_MC_policy.csv": "2fab32d8d5cb8717c2eb461364d90c60aa022e19cc04acf0122b27be5d046cf2",
     "government_actions.csv": "4d5d9f8da2b021c5697bf5ae98b0a8f3b4a6b2132b9b3a57320caed210ac5f34"
   },
   "manuscript_figure_files": [

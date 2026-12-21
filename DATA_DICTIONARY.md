@@ -171,18 +171,12 @@ other keys are retained in the archived snapshot.
 The directory reference/completed_runs/ contains saved trajectories rather
 than newly fitted results. See each run's manifest.json, its configuration
 files and the README for the origin, calendar and checksums. England
-iteration 10 uses `rl_daily.csv` as its single, complete 152-day control-and-tail
-trajectory for manuscript reproduction; daily deaths sum to 53,968. Its
-mortality evaluation and calibration timing are documented in
-[PARAMETERS.md](PARAMETERS.md). Some archived quantities reflect the original
-run's conventions and are not identical to the current runner's output
-definitions.
+iteration 10 uses `rl_daily.csv` as its complete 152-day trajectory for
+manuscript reproduction; daily deaths sum to 53,968.
 
 England's government-action reference is `data/england/government_actions.csv`,
 with identical copies in the saved iteration directories. These are the
 government actions used by the intervention figures and the research workflow.
-The post-control portion follows the government actions recorded in the saved
-England trajectory.
 
 ### 4.1 Trajectories and epidemiological variables
 
@@ -233,13 +227,6 @@ command. The post-control period may not include sampled observation columns.
 | `mc_best_reward`, `mc_value`, `mc_projected_budget` | Archived Monte Carlo estimated action return/value and projected expenditure. |
 | `mc_parallel_workers`, `mc_future_PF` | Archived MC worker count and indicator of future particle filtering in the MC procedure. |
 | `world`, `eval_episode` | Simulation-world and evaluation-replicate identifiers. |
-
-Historical run costs can use different conventions from the manuscript
-contact-loss units. Retain the run's budget and cost definitions when
-interpreting the independent evaluation logs.
-For England's `validation_MC_policy.csv`, `social_cost` and `budget_target`
-are in scaled training units; the conversion and the distinction between
-training, expected and realised costs are documented in [README.md](README.md).
 
 ### 4.3 Particle-filter and decision diagnostics
 

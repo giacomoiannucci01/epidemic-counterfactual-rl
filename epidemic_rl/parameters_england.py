@@ -293,6 +293,3 @@ MORTALITY = {'0-44': {'pi_hospital_after_infection': 0.0020433674302426205,
          'community_deaths_per_infection': 0.002189046795967672,
          'ward_deaths_per_infection': 0.015805454630058516,
          'icu_deaths_per_infection': 0.004181586713023676}}
-
-# Already estimated mortality scale; never re-estimated by the repository.
-MORTALITY_MULTIPLIER = 0.7494361261548264
