@@ -124,6 +124,8 @@ England's iteration-10 `rl_daily.csv` spans all 152 study days. Its daily deaths
 | `*_rl`, `*_historical` | Exported RL and historical values in `actions_figure_data.csv`, `cases_figure_data.csv` and `ventilation_figure_data.csv`; units follow the underlying variable | Numeric | Same as underlying variable |
 | `quantity`, `government_reference`, `rl_iteration_10`, `paper_rl`, `matches_reported_precision` | Metric label, comparison values and precision check in `england_results.csv` | String, numeric or boolean | Defined by `quantity` |
 
+In England's `validation_MC_policy.csv`, each row is an independent policy evaluation. Its `social_cost` is the cumulative evaluation cost in scaled training units, and `budget_target` is the training bound in those same units. They are not daily fractions or the realised cost of the displayed trajectory. Divide by `1.283110415863373` to obtain contact-loss days. The iteration-10 mean and standard error are 30.966401 and 0.772898 scaled units, or 24.133855 and 0.602363 contact-loss days. The realised trajectory cost is 24.713911 contact-loss days. Training and paper-reference bounds are distinguished in [README.md](README.md).
+
 ## California model inputs and particle snapshot
 
 `data/california/model_inputs.json` and `model_parameters.json` record model-age definitions, populations, contact matrices, fixed probabilities and reporting parameters. Parameter interpretation is detailed in [PARAMETERS.md](PARAMETERS.md).

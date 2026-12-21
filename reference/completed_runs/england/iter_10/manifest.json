@@ -9,7 +9,7 @@
   "simulation_rerun": false,
   "actions_edited": false,
   "clinical_trajectories_edited": false,
-  "mortality_values": "Calibrated mortality values",
+  "mortality_values": "Conditional post-selection mortality evaluation",
   "configuration": "configuration.json plus run_configuration.json runtime overrides",
   "seed_source": "configuration.json: seeds; original per-replicate seeds retained in validation_MC_policy.csv",
   "source_outcomes": {
@@ -47,5 +47,37 @@
   ],
   "government_actions_file": "government_actions.csv",
   "government_actions_source": "data/england/government_actions.csv",
-  "paper_budget_contact_loss_days": 25.0645
+  "paper_budget_contact_loss_days": 25.0645,
+  "mortality_evaluation": {
+    "method": "Independent binomial thinning of saved death labels",
+    "probability_multiplier": 0.7494361261548264,
+    "fit_arm": "government only",
+    "fit_start": "2020-10-12",
+    "fit_end": "2021-01-31",
+    "observed_government_deaths_in_fit_window": 58812,
+    "reference_government_death_labels_in_fit_window": 78475,
+    "performed_after_policy_selection": true,
+    "policy_reoptimized": false,
+    "epidemic_compartments_and_actions_changed": false,
+    "fixed_probabilities": "epidemic_rl/parameters_england.py::MORTALITY",
+    "first_window_seed": 2026111701,
+    "extension_seed": 2026111702,
+    "rng": "NumPy PCG64; SeedSequence.spawn children government=0, RL=1",
+    "death_total_through_january": 46217,
+    "death_total_after_january": 7751
+  },
+  "cost_evaluation": {
+    "file": "validation_MC_policy.csv",
+    "cost_column": "social_cost",
+    "cost_units": "scaled training units",
+    "contact_loss_to_scaled_multiplier": 1.283110415863373,
+    "training_budget_scaled": 30.0,
+    "training_budget_contact_loss_days": 23.380684646545983,
+    "independent_evaluation_count": 16,
+    "estimated_expected_cost_scaled": 30.966401014471614,
+    "mean_standard_error_scaled": 0.7728980678730878,
+    "estimated_expected_cost_contact_loss_days": 24.133855225261417,
+    "mean_standard_error_contact_loss_days": 0.6023628662955121,
+    "realised_trajectory_cost_contact_loss_days": 24.713910799268326
+  }
 }

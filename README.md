@@ -72,6 +72,20 @@ Outputs contain CSV data and PNG/PDF figures. Use `--country england`, `--countr
 
 England's saved policy multipliers are `0.5` (iteration 1) and `0.8746780334510519` (iteration 10); the paper budget is `25.0645` contact-loss days.
 
+For England iteration 10, the saved mortality total is a post-selection conditional evaluation with calibrated death probabilities; the procedure and timing are documented in [PARAMETERS.md](PARAMETERS.md). It retains the selected interventions and non-mortality trajectories.
+
+The expectation constraint concerns the mean cost across independent closed-loop policy evaluations. Costs in the clinical comparison table are realised costs of the displayed trajectories. England's archived evaluation CSV records scaled costs, with `scaled cost = 1.283110415863373 * contact-loss days`:
+
+| Quantity, England iteration 10 | Scaled training units | Contact-loss days |
+|---|---:|---:|
+| Budget used by the archived training | 30 | 23.3806846465 |
+| Estimated expected cost, 16 independent evaluations | 30.966401 | 24.133855 |
+| Monte Carlo standard error of that mean | 0.772898 | 0.602363 |
+| Realised cost of the displayed trajectory | — | 24.713911 |
+| Paper reference budget, used directly by the current research workflow | — | 25.0645 |
+
+The archived mean exceeds its training budget. After conversion it is below the paper reference budget, which is a different bound. Neither a single trajectory below the reference budget nor a Monte Carlo point estimate proves satisfaction of the expectation constraint. The archived training should therefore not be described as having used the paper budget or as having established expected-budget feasibility.
+
 England's first-iteration intervention comparison is also available:
 
 ```bash
