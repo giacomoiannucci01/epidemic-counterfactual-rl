@@ -52,7 +52,6 @@
   "reward": {
     "gamma": 1.0,
     "terminal_pending_expected_deaths": true,
-    "budget_mode": "strict_upper_bound_only",
     "social_cost_in_reward": true,
     "overflow_penalty": 0
   },
@@ -121,30 +120,5 @@
     "health_weight_window_days": 96,
     "tail_source": "Munday et al. 2021 Zenodo 4677018 CoMix P8 Jan16-Mar7, P9 Mar8-Mar12; exact P9 CSV hash required"
   },
-  "research_validation_required": true,
-  "budget_schedule": {
-    "enabled": false,
-    "kind": "no_quotas",
-    "stage_max_costs": null,
-    "interpretation": "No artificial weekly spending quotas; social cost priced through lambda only."
-  },
-  "budget_guard": {
-    "mode": "pure_lagrangian",
-    "total_budget_upper_bound": false,
-    "min_available_for_last_two_blocks": 0.0,
-    "comment": "No action masking, no total cap, no reserve. Government B is an expected-cost target only."
-  },
-  "dual": {
-    "enabled": true,
-    "lambda_initial": 0.8,
-    "lambda_min": 0.0,
-    "lambda_max": 4.0,
-    "step_size": 0.4,
-    "target_budget_fraction": 1.0,
-    "inner_iterations_first_decision": 2,
-    "inner_iterations_other_decisions": 1,
-    "normalization": "social cost each control block is weighted as -lambda * 96 * block_cost / B_Gov, on same scale as existing daily health rewards",
-    "update_source": "MC projected final spend of the chosen DDQN+MC policy WITHOUT any budget shield",
-    "methodology_caveat": "Approximate online primal-dual heuristic; realized spending may exceed Government budget. No convergence guarantee."
-  }
+  "research_validation_required": true
 }

@@ -12,7 +12,6 @@
   "icu_patient_days": 73007,
   "peak_icu": 1380,
   "peak_mv": 573,
-  "social_cost": 44.205742799580634,
   "pending_expected_deaths_end": 2686.697722132857,
   "capacity_overflow_days_5000": 0,
   "tail_days": 56,
@@ -26,14 +25,9 @@
   "extended_peak_icu": 2273,
   "extension_policy": "historical_comix_8_9_government_contact_tail",
   "q_extension": "matched_exogenous_stochastic_diffusion_from_last_historical_q",
-  "tail_social_cost_descriptive_not_in_budget": 27.990441916894785,
   "world": 0,
   "alpha": 0.5,
-  "lambda_fixed_for_entire_horizon": 0.5,
-  "budget_target": 30.0,
-  "realized_budget_violation": 14.205742799580577,
   "normalized_health_loss": 0.3611348821507852,
   "model_assistance_fallback_days": 13,
-  "social_cost_original_units": 34.45201773211048,
-  "government_normalized_cost_units": true
+  "social_cost_original_units": 34.45201773211048
 }

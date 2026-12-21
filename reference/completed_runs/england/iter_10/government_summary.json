@@ -12,7 +12,6 @@
   "icu_patient_days": 248664,
   "peak_icu": 7577,
   "peak_mv": 3696,
-  "social_cost": 30.000000000000032,
   "pending_expected_deaths_end": 15697.678575844999,
   "capacity_overflow_days_5000": 12,
   "tail_days": 56,
@@ -26,9 +25,5 @@
   "extended_peak_icu": 8088,
   "extension_policy": "historical_comix_8_9_government_contact_tail",
   "q_extension": "matched_exogenous_stochastic_diffusion_from_last_historical_q",
-  "tail_social_cost_descriptive_not_in_budget": 27.990441916894785,
-  "social_cost_original_units": 23.380684646545987,
-  "social_unit_scale": 1.283110415863373,
-  "social_budget_units": "scaled_contact_loss_days",
   "historical_q_tail_through": "2021-01-31"
 }

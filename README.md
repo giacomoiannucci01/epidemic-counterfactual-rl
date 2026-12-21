@@ -70,7 +70,7 @@ The quick command reads the bundled CSVs in `reference/completed_runs/` and prod
 
 Outputs contain CSV data and PNG/PDF figures. Use `--country england`, `--country belgium` or `--country california` to select one application.
 
-England's saved dual trace reports costs in contact-loss days. Its archived lambda updates multiply costs and budget by `1.283110415863373`, mapping a budget of `23.3806846465` contact-loss days to `30` scaled units. The research workflow uses the paper budget `25.0645` directly in contact-loss days.
+England's saved policy multipliers are `0.5` (iteration 1) and `0.8746780334510519` (iteration 10); the paper budget is `25.0645` contact-loss days.
 
 England's first-iteration intervention comparison is also available:
 

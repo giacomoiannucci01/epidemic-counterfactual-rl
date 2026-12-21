@@ -1,26 +1,16 @@
 {
   "run_digest": "ade8a963e6716cb1a1da4578e0d36b6d0358323d4eced0d186e025d82fb6feef",
-  "budget": 30.0,
-  "budget_units": "scaled_contact_loss_days",
   "worlds": [
     0
   ],
   "alphas": [
     0.5
   ],
-  "lambda0": 0.5,
-  "eta": 0.4,
-  "eta_schedule": "inverse_square_root_k_one_based",
-  "dual_trace_cost_units": "contact_loss_days",
-  "social_unit_scale": 1.283110415863373,
-  "cost_unit_note": "The saved dual trace reports contact-loss days. Archived lambda updates multiply these costs by social_unit_scale and use the scaled budget 30, corresponding to 23.38068464654599 contact-loss days.",
-  "dual_eta_module_hash": "b06101f3fe73c1d01c6999b74ebf1c73aaa692e7adbc7972a6beb6ed63f5cf75",
   "model_assistance_fallback_code_hash": "8885bf86d0e5ca0a56629a2ab889a1175222b89198d228af1e6f06007b1e7adf",
   "model_assistance_planner_code_hash": "f007d84c79373d9e5323cb67af6214d39533a6f45c3dd827a827dfeeda8876b5",
   "model_assistance_mc_code_hash": "a9c1204f7cd3fdda528516d75e58ca38a9382c41f7778ca536a39b67528c6f73",
-  "original_reconstructed_government_cost": 23.380684646545994,
   "q_path_hash": "648ef31e4919dcaddc9a7b3bf25dab10b520df9fbf0606d52182d1eaf311acc1",
-  "config_hash": "9f19df9f3af35c99dfeacd269ec9b02703607251b3a681e619a89d79d5ab7c18",
+  "config_hash": "42af0862244a25d25264f5319d3adf95d7ddcf1c809cdf9bf81d9cb9d8d1fb03",
   "q_week": 0.2,
   "episodes": [
     50000,
@@ -48,7 +38,6 @@
   "smoke": false,
   "eval_parallel_hash": "7930d9086bed6f746ae03170973dedd447adb41ee7c4ff647828cba5d24d34a9",
   "validated_comix_md5": "87d51033ef4b9c9bd01e668786ac3607",
-  "lambda_max": 4.0,
   "max_decision_I_ratio": 3.0,
   "enforce_root_gate": true,
   "workers": 8,

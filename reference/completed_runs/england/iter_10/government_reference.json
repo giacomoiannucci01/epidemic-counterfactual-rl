@@ -7,13 +7,5 @@
   "q_week": 0.2,
   "calibration_sha256_by_world": {
     "0": "e2f3c27a41ef78fbf38c5372db70fff69630a9f746b478d9a22921f1a0b87a8a"
-  },
-  "normalized_government_spend": 30.0,
-  "original_government_spend": 23.380684646545987,
-  "social_cost_scale": 1.283110415863373,
-  "COST_UNIT_NOTE": "Scaled costs and budget equal contact-loss days multiplied by social_cost_scale; 23.38068464654599 contact-loss days corresponds to the archived scaled budget 30 used for lambda updates.",
-  "historical_government_contact_loss_by_world": [
-    30.000000000000032
-  ],
-  "user_specified_budget_target": 30.0
+  }
 }

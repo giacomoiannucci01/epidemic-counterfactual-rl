@@ -16,22 +16,20 @@
     "deaths_in_period": 33864,
     "icu_patient_days": 150432,
     "social_cost_original_units": 34.45201773211048,
-    "social_cost_training_units": 44.205742799580634,
     "post_tail_pending_deaths": 3776.0039282787657
   },
   "files_sha256": {
-    "configuration.json": "9f19df9f3af35c99dfeacd269ec9b02703607251b3a681e619a89d79d5ab7c18",
-    "dual_trace.csv": "fbd06cf4918488ca3ea0c0871b21d67d04680a37ee9c494022d765155c99fcfd",
+    "configuration.json": "42af0862244a25d25264f5319d3adf95d7ddcf1c809cdf9bf81d9cb9d8d1fb03",
     "fixed_clinical_parameters.json": "6a6c8984b0ccee5778e792b290e181c347f15b1d6cef2ca4ffc155e2bdc8d729",
     "government_daily.csv": "7eb5e8adecb47c316003a626e90b289fcd8472df47cb06cbfa283b2ffbf331c4",
-    "government_reference.json": "a2c67c57384e21a0617c0b0b70cb3ffa6672fa0d6393dd45bb96e10019ddd341",
-    "government_summary.json": "561f53be1a3ed5114163c5e23a266783008ef8daade1e29063b9c213e976c705",
+    "government_reference.json": "a06c7ca7ac5e9a512134c6e638fc3e161e8514cbb0677f00618a1516bf2f6be0",
+    "government_summary.json": "0e2a3dd103a25258b49a61c7a086a831d155fa26d062954e004a0e927d6fe54a",
     "government_tail_daily.csv": "3f69e91348deb4c1ad11eac30ffca6dd9691a02c34ef750ca2cf67c1592de783",
     "rl_daily.csv": "de27a4ee6f901e1a6a6879bc58efd98b9db6b870a84e1260ce8929df96ff8a67",
     "rl_decisions.csv": "9723ecd0af64093929ab790909bf14e9b240a62174a849ef6b9db6f5d05cdb4b",
-    "rl_summary.json": "6bed7905f56286252aef8be2ef894d1fecc2e73fec43a77024b8591c67533abc",
+    "rl_summary.json": "d50c7e0653693ce070eb1da20951568d397d4945564690f897975fb13536eb4e",
     "rl_tail_daily.csv": "825e6e5357afaa7289c3e5e60b963f39b6a5a64dad9953b47bdca5602511302d",
-    "run_configuration.json": "63fd98e11e3fc0a4a3e6bdffc8f7db05439ec1ff4f00b1c790b1f4c7adee9522",
+    "run_configuration.json": "6678e3443fcf034233a17993745f427862f40ce0fb07685988d88f4fb2eb4920",
     "validation_MC_policy.csv": "2fab32d8d5cb8717c2eb461364d90c60aa022e19cc04acf0122b27be5d046cf2",
     "government_actions.csv": "fb8ba18eaf6408567a4c091e440accaeb68c868d77dbf827fb589c7676c6bdbd"
   },
@@ -39,5 +37,6 @@
     "england_iter01_actions"
   ],
   "government_actions_file": "government_actions.csv",
-  "government_actions_source": "data/england/government_actions.csv"
+  "government_actions_source": "data/england/government_actions.csv",
+  "paper_budget_contact_loss_days": 25.0645
 }
