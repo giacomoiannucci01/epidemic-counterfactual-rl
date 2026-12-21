@@ -10,6 +10,8 @@
   },
   "normalized_government_spend": 30.0,
   "original_government_spend": 23.380684646545987,
+  "social_cost_scale": 1.283110415863373,
+  "COST_UNIT_NOTE": "Scaled costs and budget equal contact-loss days multiplied by social_cost_scale; 23.38068464654599 contact-loss days corresponds to the archived scaled budget 30 used for lambda updates.",
   "historical_government_contact_loss_by_world": [
     30.000000000000032
   ],

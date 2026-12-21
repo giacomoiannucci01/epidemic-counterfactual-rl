@@ -1,6 +1,7 @@
 {
   "run_digest": "ade8a963e6716cb1a1da4578e0d36b6d0358323d4eced0d186e025d82fb6feef",
   "budget": 30.0,
+  "budget_units": "scaled_contact_loss_days",
   "worlds": [
     0
   ],
@@ -11,6 +12,8 @@
   "eta": 0.4,
   "eta_schedule": "inverse_square_root_k_one_based",
   "dual_trace_cost_units": "contact_loss_days",
+  "social_unit_scale": 1.283110415863373,
+  "cost_unit_note": "The saved dual trace reports contact-loss days. Archived lambda updates multiply these costs by social_unit_scale and use the scaled budget 30, corresponding to 23.38068464654599 contact-loss days.",
   "dual_eta_module_hash": "b06101f3fe73c1d01c6999b74ebf1c73aaa692e7adbc7972a6beb6ed63f5cf75",
   "model_assistance_fallback_code_hash": "8885bf86d0e5ca0a56629a2ab889a1175222b89198d228af1e6f06007b1e7adf",
   "model_assistance_planner_code_hash": "f007d84c79373d9e5323cb67af6214d39533a6f45c3dd827a827dfeeda8876b5",
