@@ -6,7 +6,7 @@
   "within_budget": true,
   "government_tail_actions_verified": true,
   "deaths_in_period_rl": 37862.0,
-  "deaths_in_period_government": 41713.0,
+  "deaths_in_period_government": 42103.0,
   "icu_patient_days_rl": 344275.0,
   "icu_patient_days_government": 377985.0
 }

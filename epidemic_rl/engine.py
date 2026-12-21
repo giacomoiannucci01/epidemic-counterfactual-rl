@@ -30,7 +30,7 @@ PAPER_BUDGETS = {"england": 25.0645, "belgium": 61.713590902679336,
                  "california": 44.34727716242544}
 PAPER_HEALTH_REFERENCES = {"england": (72856., 468700.),
                            "belgium": (19067.41707002706, 95036.83333333333),
-                           "california": (41713., 377985.)}
+                           "california": (42103., 377985.)}
 PF_ESS_THRESHOLDS = {"england": .35, "belgium": .5, "california": .5}
 COMPARTMENTS = ("S", "E1", "E2", "I1", "I2", "H", "U", "R")
 S, E1, E2, I1, I2, H, U, R = range(8)
