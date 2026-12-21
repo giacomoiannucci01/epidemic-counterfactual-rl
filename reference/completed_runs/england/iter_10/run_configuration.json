@@ -10,6 +10,7 @@
   "lambda0": 0.5,
   "eta": 0.4,
   "eta_schedule": "inverse_square_root_k_one_based",
+  "dual_trace_cost_units": "contact_loss_days",
   "dual_eta_module_hash": "b06101f3fe73c1d01c6999b74ebf1c73aaa692e7adbc7972a6beb6ed63f5cf75",
   "model_assistance_fallback_code_hash": "8885bf86d0e5ca0a56629a2ab889a1175222b89198d228af1e6f06007b1e7adf",
   "model_assistance_planner_code_hash": "f007d84c79373d9e5323cb67af6214d39533a6f45c3dd827a827dfeeda8876b5",
@@ -30,7 +31,6 @@
   "calibration_sha256_by_world": {
     "0": "e2f3c27a41ef78fbf38c5372db70fff69630a9f746b478d9a22921f1a0b87a8a"
   },
-  "social_unit_scale": 1.283110415863373,
   "core_model_code_hash": "99b10f32dc51351ff98b899fc4085bc2ea2fc1d9e75719d65cfdb26a2d5da529",
   "core_transition_code_hash": "debe4e4328590cb521c3b16dc70c54b5519b9234ae3a7a585f718e9529557a02",
   "late_regime_code_hash": "2191e80b1b3e3db8d51afe7f12d2dad168ab281229f8d905f8d1990d5822c888",

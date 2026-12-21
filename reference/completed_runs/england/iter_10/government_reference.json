@@ -10,10 +10,8 @@
   },
   "normalized_government_spend": 30.0,
   "original_government_spend": 23.380684646545987,
-  "social_cost_scale": 1.283110415863373,
   "historical_government_contact_loss_by_world": [
     30.000000000000032
   ],
-  "user_specified_budget_target": 30.0,
-  "COST_UNIT_NOTE": "Government-normalized social cost = 30, exact normalization from original Government cost 23.38068465; actions and physical contacts unchanged."
+  "user_specified_budget_target": 30.0
 }

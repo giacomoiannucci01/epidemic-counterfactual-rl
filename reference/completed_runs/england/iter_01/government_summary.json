@@ -28,7 +28,6 @@
   "q_extension": "matched_exogenous_stochastic_diffusion_from_last_historical_q",
   "tail_social_cost_descriptive_not_in_budget": 27.990441916894785,
   "social_cost_original_units": 23.380684646545987,
-  "social_unit_scale": 1.283110415863373,
   "social_budget_units": "government-normalized contact-loss, original government=30",
   "historical_q_tail_through": "2021-01-31"
 }
