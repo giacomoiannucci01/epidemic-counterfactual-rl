@@ -36,7 +36,7 @@ class RunConfig:
     outer_iterations: int = 1
     ensemble_size: int = 1
     fqi_iterations: int = 2
-    epochs_per_iteration: int = 1
+    epochs_per_iteration: int = 3
     mc_candidates: int = 2
     mc_rollouts: int = 1
     eval_episodes: int = 2
@@ -83,7 +83,7 @@ class RunConfig:
         config.episodes_by_decision = ORIGINAL_EPISODES
         config.outer_iterations, config.ensemble_size = (25 if country == "california" else 10), 3
         config.fqi_iterations = 36
-        config.epochs_per_iteration = 2 if country == "england" else 3
+        config.epochs_per_iteration = 3
         config.mc_candidates, config.mc_rollouts = 64, 192
         config.eval_episodes, config.eval_mc_rollouts = 16, 32
         config.workers = config.mc_workers = config.eval_workers = 8

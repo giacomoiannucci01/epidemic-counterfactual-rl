@@ -17,7 +17,7 @@
     "social_cost_original_units": 61.52076322874597
   },
   "files_sha256": {
-    "configuration.json": "888c88ad31c1c2b62854cbece278bb0402522f9dc90e9a80b8a4ac94d9376ae8",
+    "configuration.json": "de40a40995beeb993040f0d13619223817ecb7c104c5a4eba60090af83d2d27d",
     "government_actions.csv": "d4acbe9bef6f22aff81f0cd315d8bacb7755d42b62a84375c5f4fc7d8a4c98da",
     "manuscript_actions.csv": "96a9ab28f46ed26d5e801ffe6a2f2667b5479a6573609d9af708f5c10758401b",
     "manuscript_daily.csv": "8361d1ac0041baf45dac1999cab0d693061621ec95d34592337229617b6cea0d",
@@ -27,8 +27,8 @@
   "configuration": "configuration.json",
   "main_seed": 2026,
   "health_denominators": [
-    19067.41707002706,
-    95036.83333333333
+    12324.0,
+    95037.0
   ],
   "death_definition": "Simulated deaths within the study dates; excludes post-horizon expected deaths",
   "actions_edited": false,

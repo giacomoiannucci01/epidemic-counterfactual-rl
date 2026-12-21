@@ -26,13 +26,17 @@ class TerminalMortality(unittest.TestCase):
             self.assertEqual(profile('california').lambda0,.93)
         for country in ('england','belgium','california'):
             engine=Engine(country)
-            belief=engine.initial_belief(4,2026).subset(np.zeros(4,dtype=int))
-            belief.logw[:]=np.log([.78,.22/3,.22/3,.22/3])
-            y=engine.observed.loc[np.datetime64(START),engine.obs_columns].to_numpy(float)
-            diagnostic=engine.assimilate(belief,y,START,np.random.default_rng(42),'planning')
-            self.assertGreater(diagnostic['ess_fraction'],.35)
-            self.assertLess(diagnostic['ess_fraction'],.5)
-            self.assertEqual(diagnostic['resampled'],country!='england')
+            for profile in (RunConfig.smoke,RunConfig.research):
+                self.assertEqual(profile(country).epochs_per_iteration,3)
+            self.assertEqual(engine.ess_threshold_fraction,.5)
+            initial=engine.initial_belief(4,2026)
+            for largest_weight,expected_resampling in ((.78,True),(.6,False)):
+                belief=initial.subset(np.zeros(4,dtype=int))
+                belief.logw[:]=np.log([largest_weight]+[(1-largest_weight)/3]*3)
+                y=engine.observed.loc[np.datetime64(START),engine.obs_columns].to_numpy(float)
+                diagnostic=engine.assimilate(belief,y,START,np.random.default_rng(42),'planning')
+                self.assertEqual(diagnostic['resampled'],expected_resampling)
+                self.assertEqual(diagnostic['ess_fraction']<.5,expected_resampling)
         self.assertEqual(Engine('england').ess_threshold_fraction,england['filter']['ess_target_fraction'])
 
     def test_conditional_pending_mortality_counts_only_active_compartments(self):

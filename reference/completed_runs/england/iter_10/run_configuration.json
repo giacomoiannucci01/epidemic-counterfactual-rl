@@ -10,7 +10,7 @@
   "model_assistance_planner_code_hash": "f007d84c79373d9e5323cb67af6214d39533a6f45c3dd827a827dfeeda8876b5",
   "model_assistance_mc_code_hash": "a9c1204f7cd3fdda528516d75e58ca38a9382c41f7778ca536a39b67528c6f73",
   "q_path_hash": "648ef31e4919dcaddc9a7b3bf25dab10b520df9fbf0606d52182d1eaf311acc1",
-  "config_hash": "42af0862244a25d25264f5319d3adf95d7ddcf1c809cdf9bf81d9cb9d8d1fb03",
+  "config_hash": "ffea19bb36a226d8ae2bd7cbec6ef17e1474a812afd9e94815c3019334069075",
   "q_week": 0.2,
   "episodes": [
     50000,

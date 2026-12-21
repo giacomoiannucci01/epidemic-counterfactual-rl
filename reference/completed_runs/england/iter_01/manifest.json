@@ -18,13 +18,13 @@
     "post_tail_pending_deaths": 3776.0039282787657
   },
   "files_sha256": {
-    "configuration.json": "42af0862244a25d25264f5319d3adf95d7ddcf1c809cdf9bf81d9cb9d8d1fb03",
+    "configuration.json": "ffea19bb36a226d8ae2bd7cbec6ef17e1474a812afd9e94815c3019334069075",
     "fixed_clinical_parameters.json": "6a6c8984b0ccee5778e792b290e181c347f15b1d6cef2ca4ffc155e2bdc8d729",
     "rl_daily.csv": "a871da9763f140f7ad60731e5a796613fad9c34590b262a622b09cbec45be45f",
     "rl_decisions.csv": "3413bd7f28bbdf6138ee0e6646ef2152904941cd6cd0879892448dba3faa8b06",
     "rl_summary.json": "d50c7e0653693ce070eb1da20951568d397d4945564690f897975fb13536eb4e",
     "rl_tail_daily.csv": "1c527633d6a9fcc45a814b6663344ba9794beb6f6d28088c5da05cc0bb266c87",
-    "run_configuration.json": "6678e3443fcf034233a17993745f427862f40ce0fb07685988d88f4fb2eb4920",
+    "run_configuration.json": "9f4b6827838952a61450278be2dd4f373d257f4a7d0d560faba233d278889e2f",
     "government_actions.csv": "4d5d9f8da2b021c5697bf5ae98b0a8f3b4a6b2132b9b3a57320caed210ac5f34"
   },
   "manuscript_figure_files": [

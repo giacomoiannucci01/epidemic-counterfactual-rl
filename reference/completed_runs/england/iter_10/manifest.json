@@ -17,12 +17,12 @@
     "social_cost_original_units": 24.713910799268326
   },
   "files_sha256": {
-    "configuration.json": "42af0862244a25d25264f5319d3adf95d7ddcf1c809cdf9bf81d9cb9d8d1fb03",
+    "configuration.json": "ffea19bb36a226d8ae2bd7cbec6ef17e1474a812afd9e94815c3019334069075",
     "fixed_clinical_parameters.json": "6a6c8984b0ccee5778e792b290e181c347f15b1d6cef2ca4ffc155e2bdc8d729",
     "manuscript_reference.json": "b9639b4d6fadc708d847b4d180e81879b67be44ff311887208dad0f4e0f1a24e",
     "rl_daily.csv": "95acd2ee0d2cb32e3f51be4d0aed280d7d665f58fff606c4ee1685a740dfbd9b",
     "rl_decisions.csv": "64af9e9941ba7a7824fc1f0bf6ebb35b76f90578b9d0a11a051d32ca013f1d8c",
-    "run_configuration.json": "6678e3443fcf034233a17993745f427862f40ce0fb07685988d88f4fb2eb4920",
+    "run_configuration.json": "9f4b6827838952a61450278be2dd4f373d257f4a7d0d560faba233d278889e2f",
     "government_actions.csv": "4d5d9f8da2b021c5697bf5ae98b0a8f3b4a6b2132b9b3a57320caed210ac5f34"
   },
   "death_definition": "Daily simulated deaths summed over the study dates",

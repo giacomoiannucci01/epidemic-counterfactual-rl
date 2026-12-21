@@ -31,8 +31,7 @@ class OriginalPlanningProtocol(unittest.TestCase):
             cfg=RunConfig.research(country);cfg.validate()
             self.assertEqual(cfg.episodes_by_decision,(50000,47000,44000,41000,38000,34000,30000))
             self.assertEqual((cfg.workers,cfg.fit_workers,cfg.mc_workers,cfg.eval_workers),(8,3,8,8))
-            self.assertEqual((cfg.fqi_iterations,cfg.epochs_per_iteration,cfg.ensemble_size),
-                             (36,2 if country=='england' else 3,3))
+            self.assertEqual((cfg.fqi_iterations,cfg.epochs_per_iteration,cfg.ensemble_size),(36,3,3))
             self.assertEqual((cfg.mc_candidates,cfg.mc_rollouts,cfg.eval_episodes,cfg.eval_mc_rollouts),(64,192,16,32))
             self.assertEqual((cfg.deployment_particles,cfg.planning_particles),(5000,1024))
             expected=(512,1e-5,2,1) if country=='england' else (2048,1e-4,4,12)

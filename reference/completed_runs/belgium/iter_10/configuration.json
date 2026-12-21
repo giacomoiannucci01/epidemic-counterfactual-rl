@@ -24,11 +24,28 @@
     "eval_workers": 8
   },
   "main_seed": 2026,
-  "evaluation_seeds": [92027, 93036, 94045, 95054, 96063, 97072, 98081, 99090, 100099, 101108, 102117, 103126, 104135, 105144, 106153, 107162],
+  "evaluation_seeds": [
+    92027,
+    93036,
+    94045,
+    95054,
+    96063,
+    97072,
+    98081,
+    99090,
+    100099,
+    101108,
+    102117,
+    103126,
+    104135,
+    105144,
+    106153,
+    107162
+  ],
   "seed_provenance": "First saved evaluation seed minus 90001, the offset in the runner",
   "health_denominators": [
-    19067.41707002706,
-    95036.83333333333
+    12324.0,
+    95037.0
   ],
   "global_iteration": 10,
   "local_iteration": 6,

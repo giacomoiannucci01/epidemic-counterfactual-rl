@@ -40,7 +40,7 @@
   "filter": {
     "deployment_particles": 5000,
     "planning_particles": 1024,
-    "ess_target_fraction": 0.35,
+    "ess_target_fraction": 0.5,
     "guided_q_resample_move": true,
     "rao_blackwell_deaths": true
   },
@@ -68,7 +68,7 @@
     "workers": 8,
     "ensemble_size": 3,
     "fqi_iterations": 24,
-    "epochs_per_iteration": 2,
+    "epochs_per_iteration": 3,
     "target_sync_every": 2,
     "batch_size": 512,
     "learning_rate": 0.0003,

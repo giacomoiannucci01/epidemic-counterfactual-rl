@@ -29,9 +29,9 @@ POLICY_STATES = ("S", "E", "I", "H", "U", "q")
 PAPER_BUDGETS = {"england": 25.0645, "belgium": 61.713590902679336,
                  "california": 44.34727716242544}
 PAPER_HEALTH_REFERENCES = {"england": (72856., 468700.),
-                           "belgium": (19067.41707002706, 95036.83333333333),
+                           "belgium": (12324., 95037.),
                            "california": (42103., 377985.)}
-PF_ESS_THRESHOLDS = {"england": .35, "belgium": .5, "california": .5}
+PF_ESS_THRESHOLDS = {"england": .5, "belgium": .5, "california": .5}
 COMPARTMENTS = ("S", "E1", "E2", "I1", "I2", "H", "U", "R")
 S, E1, E2, I1, I2, H, U, R = range(8)
 START, END = date(2020, 10, 12), date(2021, 3, 12)
