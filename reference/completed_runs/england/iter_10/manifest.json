@@ -20,16 +20,12 @@
   "files_sha256": {
     "configuration.json": "42af0862244a25d25264f5319d3adf95d7ddcf1c809cdf9bf81d9cb9d8d1fb03",
     "fixed_clinical_parameters.json": "6a6c8984b0ccee5778e792b290e181c347f15b1d6cef2ca4ffc155e2bdc8d729",
-    "government_daily.csv": "7eb5e8adecb47c316003a626e90b289fcd8472df47cb06cbfa283b2ffbf331c4",
-    "government_reference.json": "a06c7ca7ac5e9a512134c6e638fc3e161e8514cbb0677f00618a1516bf2f6be0",
-    "government_summary.json": "0e2a3dd103a25258b49a61c7a086a831d155fa26d062954e004a0e927d6fe54a",
-    "government_tail_daily.csv": "3f69e91348deb4c1ad11eac30ffca6dd9691a02c34ef750ca2cf67c1592de783",
     "manuscript_reference.json": "b9639b4d6fadc708d847b4d180e81879b67be44ff311887208dad0f4e0f1a24e",
     "rl_daily.csv": "1f6b845389eb05596c52bd532ef75497b0da68c251753776a8525d1f90d1725a",
     "rl_decisions.csv": "f08827b353ebda9b57a9603d13a4f7f4bf9c16d2ddd6fdca388d279f4c5cbb60",
     "run_configuration.json": "6678e3443fcf034233a17993745f427862f40ce0fb07685988d88f4fb2eb4920",
     "validation_MC_policy.csv": "fffc8f609033170f5463f3efc36121fffa8de2c58b939bd4b1bdc6fac22245d2",
-    "government_actions.csv": "fb8ba18eaf6408567a4c091e440accaeb68c868d77dbf827fb589c7676c6bdbd"
+    "government_actions.csv": "4d5d9f8da2b021c5697bf5ae98b0a8f3b4a6b2132b9b3a57320caed210ac5f34"
   },
   "death_definition": "Simulated deaths within the study dates; excludes post-horizon expected deaths",
   "reproduction_daily_file": "rl_daily.csv",
@@ -64,7 +60,8 @@
     "extension_seed": 2026111702,
     "rng": "NumPy PCG64; SeedSequence.spawn children government=0, RL=1",
     "death_total_through_january": 46217,
-    "death_total_after_january": 7751
+    "death_total_after_january": 7751,
+    "fit_counts_correspond_to_paper_government_actions": false
   },
   "cost_evaluation": {
     "file": "validation_MC_policy.csv",

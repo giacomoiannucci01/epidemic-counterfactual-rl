@@ -16,12 +16,14 @@ Clinical and observation parameters are specific to each application. Belgian mo
 
 The 53,968 deaths in `reference/completed_runs/england/iter_10/rl_daily.csv` are a conditional mortality re-evaluation of the already selected policy. The original death labels totalled 72,161 over the same 152 study days. Policy optimisation preceded this additional mortality calibration, and the policy was not reoptimised afterwards. Intervention sequences, epidemic compartments, hospital admissions, ICU occupancy and cases were held fixed.
 
-A single multiplier was fitted using the saved government trajectory and historically observed all-age deaths from 12 October 2020 through 31 January 2021. The observed total was 58,812 and the original government death-label total was 78,475, giving
+A single multiplier was fitted using government-labelled mortality counts and historically observed all-age deaths from 12 October 2020 through 31 January 2021. The observed total was 58,812 and the model death-label total used by that fit was 78,475, giving
 
 ```text
 m = 58812 / 78475 = 0.7494361261548264
 p_calibrated(age, pathway) = m * p_reference(age, pathway)
 ```
+
+The actions underlying those fitting counts do not match `data/england/government_actions.csv`, the sole government intervention reference distributed with the paper. The fitting counts must therefore not be attributed to that reference.
 
 The RL arm was not used to fit this multiplier. The fitted probabilities, also stored in `epidemic_rl/parameters_england.py::MORTALITY`, are:
 

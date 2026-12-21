@@ -178,6 +178,12 @@ mortality evaluation and calibration timing are documented in
 run's conventions and are not identical to the current runner's output
 definitions.
 
+England's government-action reference is `data/england/government_actions.csv`,
+with identical copies in the saved iteration directories. These are the
+government actions used by the intervention figures and the research workflow.
+The post-control portion follows the government actions recorded in the saved
+England trajectory.
+
 ### 4.1 Trajectories and epidemiological variables
 
 The following patterns apply to the saved CSVs equating age suffixes with the
@@ -259,8 +265,7 @@ training, expected and realised costs are documented in [README.md](README.md).
 - configuration.json, run_configuration.json, simulation_configuration.json
   and fixed_clinical_parameters.json record available archived experimental
   settings and calibrated parameters.
-- government_reference.json, manuscript_reference.json,
-  government_summary.json, rl_summary.json and comparison_summary.json
+- manuscript_reference.json, rl_summary.json and comparison_summary.json
   store the corresponding baseline, manuscript and archived-policy totals.
   Deaths are counts; ICU burden is in patient-days; social costs are in the
   indicated run's cost units. Fields that include pending deaths are distinct

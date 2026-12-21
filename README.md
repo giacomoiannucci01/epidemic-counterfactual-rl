@@ -72,6 +72,8 @@ Outputs contain CSV data and PNG/PDF figures. Use `--country england`, `--countr
 
 England's saved policy multipliers are `0.5` (iteration 1) and `0.8746780334510519` (iteration 10); the paper budget is `25.0645` contact-loss days.
 
+The England government-action reference is `data/england/government_actions.csv`. Identical copies accompany the saved iterations and are used for their intervention figures; the full research workflow reads the same reference. Its post-control actions match those recorded in the saved paper trajectory.
+
 For England iteration 10, the saved mortality total is a post-selection conditional evaluation with calibrated death probabilities; the procedure and timing are documented in [PARAMETERS.md](PARAMETERS.md). It retains the selected interventions and non-mortality trajectories.
 
 The expectation constraint concerns the mean cost across independent closed-loop policy evaluations. Costs in the clinical comparison table are realised costs of the displayed trajectories. England's archived evaluation CSV records scaled costs, with `scaled cost = 1.283110415863373 * contact-loss days`:

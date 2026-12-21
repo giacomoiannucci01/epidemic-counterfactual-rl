@@ -30,7 +30,16 @@ class FigureReproduction(unittest.TestCase):
                     source=pd.read_csv(directory/'rl_daily.csv')
                     self.assertEqual(len(source),152)
                     self.assertEqual(source.new_deaths_total.sum(),53968)
-                    for obsolete in ('paper_daily.csv','rl_tail_daily.csv','rl_summary.json'):
+                    pd.testing.assert_frame_equal(pd.read_csv(directory/'government_actions.csv'),
+                                                  pd.read_csv(ROOT/'data/england/government_actions.csv'))
+                    government=pd.read_csv(directory/'government_actions.csv')
+                    columns=['a_0_44','a_45_64','a_65_plus']
+                    tail=daily.loc[daily.date.gt(manifest['control_end']),['date']+columns]
+                    expected=government.loc[government.date.gt(manifest['control_end']),['date']+columns]
+                    np.testing.assert_array_equal(tail.to_numpy(),expected.to_numpy())
+                    for obsolete in ('paper_daily.csv','rl_tail_daily.csv','rl_summary.json',
+                                     'government_daily.csv','government_tail_daily.csv',
+                                     'government_reference.json','government_summary.json'):
                         self.assertFalse((directory/obsolete).exists())
                 if country=='belgium':
                     raw = pd.read_csv(directory/'manuscript_daily.csv')
