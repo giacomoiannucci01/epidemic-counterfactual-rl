@@ -217,9 +217,7 @@ command. The post-control period may not include sampled observation columns.
 | `lambda`, `lambda_used`, `lambda_next` | Lagrangian multiplier for the current or next outer iteration. |
 | `eta` | Dual-update step size. |
 | `iteration` | Outer Lagrangian iteration number. |
-| `social_contact_loss` | Archived daily social cost under the original English run convention. |
-| `social_contact_loss_original_units` | English daily cost in the archived original contact-loss units used for manuscript reproduction. |
-| `social_cost_is_outside_96d_budget` | Indicator identifying the post-control period excluded from England's 96-day budget. |
+| `social_contact_loss_original_units` | English daily population-weighted contact loss, in contact-loss days per day. |
 | `daily_social_cost`, `social_cost`, `raw_contact_loss` | Recorded daily or aggregate social cost as determined by file granularity; California's raw_contact_loss is the unmasked daily fraction, while its daily social_cost excludes the post-control period. |
 | `block_cost`, `cumulative_social_cost`, `spent_before`, `spent_after`, `budget_remaining` | Block or cumulative expenditure and remaining budget, in that archived run's cost units. |
 | `social_spend`, `evaluation_mean_cost`, `evaluation_trajectories` | Deployment expenditure, mean independent evaluation expenditure and number of evaluation trajectories. |

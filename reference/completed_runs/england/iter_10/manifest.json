@@ -20,8 +20,8 @@
     "configuration.json": "42af0862244a25d25264f5319d3adf95d7ddcf1c809cdf9bf81d9cb9d8d1fb03",
     "fixed_clinical_parameters.json": "6a6c8984b0ccee5778e792b290e181c347f15b1d6cef2ca4ffc155e2bdc8d729",
     "manuscript_reference.json": "b9639b4d6fadc708d847b4d180e81879b67be44ff311887208dad0f4e0f1a24e",
-    "rl_daily.csv": "1f6b845389eb05596c52bd532ef75497b0da68c251753776a8525d1f90d1725a",
-    "rl_decisions.csv": "f08827b353ebda9b57a9603d13a4f7f4bf9c16d2ddd6fdca388d279f4c5cbb60",
+    "rl_daily.csv": "95acd2ee0d2cb32e3f51be4d0aed280d7d665f58fff606c4ee1685a740dfbd9b",
+    "rl_decisions.csv": "1cb8cb223108af44445aec3b5ce8219d751023fb55aea678feb21947ae593cb1",
     "run_configuration.json": "6678e3443fcf034233a17993745f427862f40ce0fb07685988d88f4fb2eb4920",
     "government_actions.csv": "4d5d9f8da2b021c5697bf5ae98b0a8f3b4a6b2132b9b3a57320caed210ac5f34"
   },
