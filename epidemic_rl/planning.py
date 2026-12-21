@@ -22,6 +22,7 @@ from .parallel import (atomic_pickle, digest_arrays, guard_checkpoint, ordered_m
 
 ACTIONS = np.asarray(list(product((1., .7, .4, .2), repeat=3)))
 ORIGINAL_EPISODES = (50000, 47000, 44000, 41000, 38000, 34000, 30000)
+INITIAL_LAMBDAS = {"england": .5, "belgium": .8, "california": .93}
 PROTOCOL = "fqi_pf_mean_sd_41_country_calendars_v8"
 
 
@@ -66,8 +67,7 @@ class RunConfig:
             config.episodes_by_decision = (8,)*7
             config.batch_size, config.weight_decay, config.target_sync_every = 2048, 1e-4, 4
             config.episode_chunk_size, config.government_replicates = 100, 2
-        if country == "california":
-            config.lambda0 = 1.4
+        config.lambda0 = INITIAL_LAMBDAS[country]
         if parallel:
             config.profile = "parallel-smoke"
             config.episodes_by_decision = (2,)*7
@@ -82,7 +82,8 @@ class RunConfig:
         config.deployment_particles, config.planning_particles = 5000, 1024
         config.episodes_by_decision = ORIGINAL_EPISODES
         config.outer_iterations, config.ensemble_size = (25 if country == "california" else 10), 3
-        config.fqi_iterations, config.epochs_per_iteration = 36, 3
+        config.fqi_iterations = 36
+        config.epochs_per_iteration = 2 if country == "england" else 3
         config.mc_candidates, config.mc_rollouts = 64, 192
         config.eval_episodes, config.eval_mc_rollouts = 16, 32
         config.workers = config.mc_workers = config.eval_workers = 8
@@ -122,6 +123,18 @@ def scientific_config(config):
 
 def health_reward(deaths, icu, social, lam, references, budget, alpha, reward_scale=96.):
     return -reward_scale*(alpha*deaths/references[0] + (1-alpha)*icu/references[1] + lam*social/budget)
+
+
+def pending_deaths(engine, truth):
+    """Conditional terminal mortality from California's active compartments."""
+    if engine.country != "california":
+        return 0.
+    model = engine.model(engine.end)
+    community, ward, icu = engine.params.mortality_at(engine.end)
+    hospital = (1-model.p_icu)*ward + model.p_icu*icu
+    infection = (1-model.p_hospital)*community + model.p_hospital*hospital
+    x = truth.x[0]
+    return float((x[:, 1:5].sum(axis=1)*infection + x[:, 5]*hospital + x[:, 6]*icu).sum())
 
 
 def dual_update(lam, expected_spend, budget, eta0, iteration):
@@ -217,7 +230,7 @@ def _training_episode(task):
         done = decision == 6
         if done:
             truth, belief, dd, uu, _, _ = sim.tail(truth, belief, rng_t, rng_p)
-            d += dd; u += uu
+            d += dd+pending_deaths(engine, truth); u += uu
             successor, mask = np.zeros(len(state), np.float32), np.zeros(64, bool)
         else:
             successor = engine.features(belief, history, engine.control_days-sum(engine.decision_lengths[:decision+1]), spent)
@@ -299,7 +312,7 @@ def _mc_action(task):
                 START+timedelta(days=elapsed), engine.decision_lengths[decision], rng_t, rng_p)
             d += dd; u += uu; spent += cost; history.append(action)
         truth, belief, dd, uu, _, _ = sim.tail(truth, belief, rng_t, rng_p)
-        d += dd; u += uu
+        d += dd+pending_deaths(engine, truth); u += uu
         values.append(health_reward(d, u, spent-c["spent"], c["lam"], c["references"], engine.budget, cfg.alpha, reward_scale=engine.reward_scale))
         spends.append(spent); trace.extend(sim.trace); seen += sim.trace_seen
     count = c["rollouts"]
@@ -374,6 +387,7 @@ def _evaluate_policy(rep):
         reset_counters(engine)
     truth, belief, dd, uu, _, _ = sim.tail(truth, belief, rng_t, rng_p, phase="evaluation")
     d += dd; u += uu
+    terminal_deaths = pending_deaths(engine, truth)
     statistics.append({"counters": engine.counters, "trace_seen": 0, "pid": os.getpid()})
     # Each arm receives the same initial latent draw and daily random streams.
     # Government observations are generated on the government's own trajectory.
@@ -385,13 +399,20 @@ def _evaluate_policy(rep):
             paired_truth, paired_belief, paired_engine.government_action(dt), dt, 1,
             paired_rng_t, paired_rng_p, phase="evaluation")
         government_deaths += dd; government_icu += uu; government_spend += cost
+    government_terminal_deaths = pending_deaths(paired_engine, paired_truth)
     result = {"evaluation_episode": rep, "social_cost": spent,
               "deaths_in_period": d,
+              "pending_expected_deaths_after_period": terminal_deaths,
+              "deaths_plus_pending": d+terminal_deaths,
               "icu_patient_days": u, "actions": choices, "mc_workers_inside_evaluation": 1,
               "paired_government": {"deaths_in_period": government_deaths,
+                  "pending_expected_deaths_after_period": government_terminal_deaths,
+                  "deaths_plus_pending": government_deaths+government_terminal_deaths,
                   "icu_patient_days": government_icu, "social_cost": government_spend},
               "paired_difference_rl_minus_government": {
                   "deaths_in_period": d-government_deaths,
+                  "pending_expected_deaths_after_period": terminal_deaths-government_terminal_deaths,
+                  "deaths_plus_pending": d+terminal_deaths-government_deaths-government_terminal_deaths,
                   "icu_patient_days": u-government_icu, "social_cost": spent-government_spend},
               "pid": os.getpid(), "statistics": statistics}
     atomic_pickle(c["checkpoint"]/f"rep_{rep:04d}.pkl", result)
@@ -422,6 +443,7 @@ class Experiment:
         (self.output/'experiment_configuration.json').write_text(json.dumps({
             "country":country,"protocol":PROTOCOL,"config":asdict(config),
             "calendar":study_calendar(country),"reward_scale":self.engine.reward_scale,
+            "pf_ess_threshold_fraction":self.engine.ess_threshold_fraction,
             "social_budget":self.engine.budget,"code_sha256":self.code_digest,
             "inputs_sha256":self.input_digest},indent=2)+'\n')
 
@@ -463,7 +485,7 @@ class Experiment:
                     self.engine.government_action(dt), dt, 1, rng_t, rng_p,
                     phase="deployment", collect=(rep == 0))
                 rows.extend(rr); states.extend(ss); d += dd; u += uu
-            deaths.append(d); icu.append(u); pending.append(0.)
+            deaths.append(d); icu.append(u); pending.append(pending_deaths(self.engine, truth))
             self.absorb({"counters": self.engine.counters, "pid": os.getpid()})
             observations.append({"replicate": rep, "deaths_in_period": d,
                                   "icu_patient_days": u, "pending_expected_deaths_after_period": pending[-1]})
@@ -599,7 +621,7 @@ class Experiment:
                 self.absorb(statistics, "evaluation")
         (self.output/f"iter_{iteration:02d}"/'independent_evaluations.json').write_text(json.dumps(rows, indent=2))
         comparisons = {}
-        for metric in ("deaths_in_period", "icu_patient_days", "social_cost"):
+        for metric in ("deaths_in_period", "deaths_plus_pending", "icu_patient_days", "social_cost"):
             values = np.asarray([row["paired_difference_rl_minus_government"][metric] for row in rows])
             se = float(values.std(ddof=1)/np.sqrt(len(values))) if len(values) > 1 else None
             comparisons[metric] = {"mean_rl": float(np.mean([row[metric] for row in rows])),
@@ -614,14 +636,14 @@ class Experiment:
     def run(self):
         (self.output/'feature_schema.json').write_text(json.dumps(self.engine.feature_names(), indent=2))
         references = self.government_reference()
-        lam = self.config.lambda0 if self.config.lambda0 is not None else (.5 if self.engine.country == "england" else .8)
+        lam = self.config.lambda0 if self.config.lambda0 is not None else INITIAL_LAMBDAS[self.engine.country]
         trace = []
         feasible = []
         for iteration in range(1, self.config.outer_iterations+1):
             spent, policies = self.deployment(iteration, lam)
             evaluations = self.evaluate(iteration, lam, policies)
             costs = np.array([row["social_cost"] for row in evaluations]); expected = float(costs.mean())
-            health = float(np.mean([self.config.alpha*row['deaths_in_period']/self.references[0]
+            health = float(np.mean([self.config.alpha*row['deaths_plus_pending']/self.references[0]
                 +(1-self.config.alpha)*row['icu_patient_days']/self.references[1] for row in evaluations]))
             violation = max(expected-self.engine.budget,0.)
             if expected <= self.engine.budget:
@@ -644,6 +666,7 @@ class Experiment:
             "social_budget": self.engine.budget, "government_reference": references,
             "health_denominators": self.references, "pf_counters": self.counters,
             "reward_scale": self.engine.reward_scale,
+            "pf_ess_threshold_fraction": self.engine.ess_threshold_fraction,
             "selected_feasible_iteration": min(feasible)[1] if feasible else None,
             "estimated_feasible_iterations": [iteration for _,iteration in feasible],
             "final_iteration_meets_estimated_expected_budget": bool(trace[-1]['meets_estimated_expected_budget']),
@@ -653,7 +676,8 @@ class Experiment:
             "feature_statistics": ["posterior_mean", "posterior_standard_deviation"],
             "action_history_lags": 1,
             "evaluation_uses_paired_initial_states_and_daily_streams": True,
-            "health_accounting": "Deaths and ICU patient-days through study_end; no additional pending-death penalty",
+            "health_accounting": ("California mortality includes conditional terminal expected deaths; ICU patient-days through study_end"
+                                  if self.engine.country == "california" else "Deaths and ICU patient-days through study_end"),
             "saved_transmission_scenarios_used": False,
             "uses_current_simulated_truth_fallback": self.config.model_assistance,
             "model_assistance_scope": "policy point estimates only; PF particles, weights and standard deviations retained",

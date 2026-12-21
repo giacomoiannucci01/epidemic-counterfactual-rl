@@ -223,8 +223,10 @@ command. The post-control period may not include sampled observation columns.
 | `social_spend`, `evaluation_mean_cost`, `evaluation_trajectories` | Deployment expenditure, mean independent evaluation expenditure and number of evaluation trajectories. |
 | `budget`, `budget_target` | Target social-cost budget in the corresponding run's units. |
 | `mc_best_reward`, `mc_value`, `mc_projected_budget` | Archived Monte Carlo estimated action return/value and projected expenditure. |
-| `mc_parallel_workers`, `mc_future_PF` | Archived MC worker count and indicator of future particle filtering in the MC procedure. |
+| `mc_parallel_workers` | Archived Monte Carlo worker count. |
+| `mc_future_PF` | Indicator of particle-filter observation updates in Monte Carlo rollouts. |
 | `world`, `eval_episode` | Simulation-world and evaluation-replicate identifiers. |
+| `remaining_control_fraction`, `remaining_budget_fraction` | Remaining control time and budget, divided by the configured control horizon and total budget. |
 
 ### 4.3 Particle-filter and decision diagnostics
 
@@ -235,12 +237,9 @@ command. The post-control period may not include sampled observation columns.
 | `pf_intermediate_resamples` | Number of intermediate resampling operations. |
 | `pf_unique_ancestor_fraction` | Fraction of distinct particle ancestors in the recorded filter step. |
 | `pf_q_mh_acceptance` | Recorded Metropolis–Hastings acceptance fraction for transmission updates. |
-| `model_assistance_fallback_applied`, `model_assistance_point_corrected` | Indicator of simulator-state assistance to the policy point summary. |
+| `model_assistance_fallback_applied` | Indicator of simulator-state assistance to the policy point summary. |
 | `model_assistance_fallback_triggers` | Recorded labels describing triggers for assistance. |
 | `model_assistance_count`, `model_assistance_fallbacks` | Archived counts of assistance events for the corresponding record/replicate. |
-| `{age}_{state}_point` | Archived policy point estimate for the specified age and state. State can be a compartment, cumulative deaths D, transmission q, or combined exposed E/infectious I counts. |
-| `previous_action_lag1_{age}`, `previous_action_lag2_{age}`, `previous_action_lag3_{age}` | Recorded recent action history by age in the archived Californian decision file. These archived columns do not define the input dimension of the current runner. |
-| `remaining_control_fraction`, `remaining_budget_fraction` | Fraction of control horizon and normalised budget remaining in the archived decision record. |
 
 ### 4.4 Saved JSON metadata and summaries
 
@@ -257,9 +256,8 @@ command. The post-control period may not include sampled observation columns.
   from deaths occurring within the evaluation dates.
 - independent_evaluations.json contains the saved Californian evaluation
   replicates, their cumulative cost, ICU patient-days, mortality including
-  pending deaths, chosen decision/action identifiers, cumulative expenditure
-  and available execution/filter statistics. These are separate from the
-  manuscript deployment trajectory.
+  pending deaths, chosen decision/action identifiers and cumulative expenditure.
+  These are separate from the manuscript deployment trajectory.
 
 ## 5. Reproducibility
 

@@ -29,8 +29,9 @@ POLICY_STATES = ("S", "E", "I", "H", "U", "q")
 PAPER_BUDGETS = {"england": 25.0645, "belgium": 61.713590902679336,
                  "california": 44.34727716242544}
 PAPER_HEALTH_REFERENCES = {"england": (72856., 468700.),
-                           "belgium": (12324., 95037.),
+                           "belgium": (19067.41707002706, 95036.83333333333),
                            "california": (41713., 377985.)}
+PF_ESS_THRESHOLDS = {"england": .35, "belgium": .5, "california": .5}
 COMPARTMENTS = ("S", "E1", "E2", "I1", "I2", "H", "U", "R")
 S, E1, E2, I1, I2, H, U, R = range(8)
 START, END = date(2020, 10, 12), date(2021, 3, 12)
@@ -169,6 +170,7 @@ class Engine:
         if country not in COUNTRY_AGES:
             raise ValueError("Choose england, belgium or california")
         self.country = country
+        self.ess_threshold_fraction = PF_ESS_THRESHOLDS[country]
         self.ages = COUNTRY_AGES[country]
         self.decision_lengths = DECISION_LENGTHS_BY_COUNTRY[country]
         self.control_days = sum(self.decision_lengths)
@@ -428,7 +430,7 @@ class Engine:
         b.logw = unnormalized-evidence
         ess = 1/np.dot(b.weights, b.weights)
         self.condition_observation_states(b, y, dt)
-        resampled = ess < .5*b.n
+        resampled = ess < self.ess_threshold_fraction*b.n
         if resampled:
             b.resample(systematic_resample(b.weights, rng))
         self.counters[phase]["pf_updates"] += 1

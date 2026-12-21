@@ -53,8 +53,8 @@ python -m epidemic_rl reproduce-saved --output outputs/paper
 - The action space contains the 64 combinations of `(1.0, 0.7, 0.4, 0.2)`. Research training uses three bootstrapped networks with hidden widths 128, 128 and 64, Double-DQN targets, Huber loss, AdamW and undiscounted returns. Each decision retrains on the current belief.
 - Fixed social budgets are **25.0645**, **61.7136** and **44.3473** contact-loss days, respectively. Daily cost is the fraction of population-weighted contacts removed. Independent evaluations drive the Lagrangian multiplier updates.
 - Fixed parameters are loaded from `epidemic_rl/parameters_*.py`. The clinical update applies from 7 December.
-- Independent RL/government evaluation uses paired initial latent states and common daily random streams. Each arm generates its own epidemic and observations. Reported outcomes are deaths through the study end, ICU patient-days and intervention-period social cost.
-- Reward rescaling is 96 for England/Belgium and 98 for California. Fixed death/ICU-day normalisers are `(72856, 468700)`, `(12324, 95037)` and `(41713, 377985)`, respectively. Government simulations are reported separately; `--health-references DEATHS ICU_DAYS` overrides the fixed pair.
+- Independent RL/government evaluation uses paired initial latent states and common daily random streams. Each arm generates its own epidemic and observations. Mortality evaluation includes terminal expected deaths in California; deaths within the study dates are also recorded separately. Other outcomes are ICU patient-days and intervention-period social cost.
+- Reward rescaling is 96 for England/Belgium and 98 for California. Fixed death/ICU-day normalisers are `(72856, 468700)`, `(19067.41707002706, 95036.83333333333)` and `(41713, 377985)`, respectively. Government simulations are reported separately; `--health-references DEATHS ICU_DAYS` overrides the fixed pair.
 - Iterations are marked feasible only when their independently evaluated mean cost meets the budget. The summary identifies the feasible iteration with the lowest estimated health loss, or records that none was found.
 
 ## Saved results
